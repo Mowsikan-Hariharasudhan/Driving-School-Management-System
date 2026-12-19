@@ -8,6 +8,8 @@ import LearnersPage from './pages/LearnersPage';
 import CreateLearnerPage from './pages/CreateLearnerPage';
 import UsersPage from './pages/UsersPage';
 import SchedulingPage from './pages/SchedulingPage';
+import InstructorDashboardPage from './pages/InstructorDashboardPage';
+import RoutesPage from './pages/RoutesPage';
 import TrainingPage from './pages/TrainingPage';
 import LicencePage from './pages/LicencePage';
 import FleetPage from './pages/FleetPage';
@@ -34,6 +36,8 @@ export default function App() {
           <Route path="/learners/new" element={<Protected><CreateLearnerPage /></Protected>} />
           <Route path="/users" element={<Protected><UsersPage /></Protected>} />
           <Route path="/scheduling" element={<Protected><SchedulingPage /></Protected>} />
+          <Route path="/instructor" element={<Protected><InstructorDashboardPage /></Protected>} />
+          <Route path="/routes" element={<Protected><RoutesPage /></Protected>} />
           <Route path="/training" element={<Protected><TrainingPage /></Protected>} />
           <Route path="/licences" element={<Protected><LicencePage /></Protected>} />
           <Route path="/fleet" element={<Protected><FleetPage /></Protected>} />

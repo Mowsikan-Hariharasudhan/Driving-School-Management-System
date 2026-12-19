@@ -282,10 +282,12 @@ model InstructorProfile {
   createdAt     DateTime  @default(now())
 
   user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  lessons       Lesson[]
-  leaveRequests LeaveRequest[]
-  skillUpdates  SkillProgress[]
-  trafficFines  TrafficFine[]
+  lessons         Lesson[]
+  leaveRequests   LeaveRequest[]
+  skillUpdates    SkillProgress[]
+  trafficFines    TrafficFine[]
+  gpsLogs         GpsLocationLog[]
+  incidentReports IncidentReport[]
 }
 
 model LeaveRequest {
@@ -325,9 +327,10 @@ model Vehicle {
   lessons      Lesson[]
   fuelLogs     VehicleFuelLog[]
   serviceLogs  VehicleServiceLog[]
-  breakdowns   VehicleBreakdown[]
-  trafficFines TrafficFine[]
-  rtoTests     LicenceRecord[]     @relation("RtoTestVehicle")
+  breakdowns      VehicleBreakdown[]
+  trafficFines    TrafficFine[]
+  rtoTests        LicenceRecord[]     @relation("RtoTestVehicle")
+  incidentReports IncidentReport[]
 }
 
 model VehicleFuelLog {
@@ -395,22 +398,109 @@ model Lesson {
   pickupRequested   Boolean      @default(false)
   reminderSent      Boolean      @default(false)
   rescheduledFromId String?
+  routeId           String?
+  instructions      String?
+  acknowledgedAt    DateTime?
+  actualStartTime   DateTime?
+  actualEndTime     DateTime?
+  attendanceStatus  String?      // PRESENT | ABSENT
   cancelReason      String?
   feedbackNote      String?
   skillsPractised   String[]     @default([])
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
 
-  enrollment      Enrollment?       @relation(fields: [enrollmentId], references: [id])
-  learner         LearnerProfile    @relation(fields: [learnerId], references: [id], onDelete: Cascade)
-  instructor      InstructorProfile @relation(fields: [instructorId], references: [id])
-  vehicle         Vehicle           @relation(fields: [vehicleId], references: [id])
-  rescheduledFrom Lesson?           @relation("LessonReschedule", fields: [rescheduledFromId], references: [id])
-  rescheduledTo   Lesson[]          @relation("LessonReschedule")
+  enrollment      Enrollment?         @relation(fields: [enrollmentId], references: [id])
+  learner         LearnerProfile      @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  instructor      InstructorProfile   @relation(fields: [instructorId], references: [id])
+  vehicle         Vehicle             @relation(fields: [vehicleId], references: [id])
+  route           TrainingRoute?      @relation(fields: [routeId], references: [id])
+  rescheduledFrom Lesson?             @relation("LessonReschedule", fields: [rescheduledFromId], references: [id])
+  rescheduledTo   Lesson[]            @relation("LessonReschedule")
+  messages        AssignmentMessage[]
+  gpsLogs         GpsLocationLog[]
+  incidents       IncidentReport[]
 
   @@index([instructorId, startTime, endTime])
   @@index([vehicleId, startTime, endTime])
   @@index([learnerId, status])
+  @@index([routeId])
+}
+
+model TrainingRoute {
+  id                 String   @id @default(cuid())
+  routeCode          String   @unique
+  name               String
+  description        String?
+  originName         String
+  originLat          Float
+  originLng          Float
+  destName           String
+  destLat            Float
+  destLng            Float
+  waypoints          Json     @default("[]")
+  geometry           Json?    // GeoJSON LineString from Ola Maps
+  estimatedDistanceM Int      @default(0)
+  estimatedDurationS Int      @default(0)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  lessons Lesson[]
+}
+
+model AssignmentMessage {
+  id          String   @id @default(cuid())
+  lessonId    String
+  senderId    String
+  senderName  String
+  senderRole  String
+  messageType String   @default("UPDATE") // INSTRUCTION | UPDATE | RESCHEDULE_REQUEST | INCIDENT | VEHICLE_ISSUE | ATTENDANCE
+  body        String
+  createdAt   DateTime @default(now())
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId, createdAt])
+}
+
+model GpsLocationLog {
+  id           String   @id @default(cuid())
+  lessonId     String
+  instructorId String
+  latitude     Float
+  longitude    Float
+  accuracy     Float?
+  speed        Float?
+  heading      Float?
+  recordedAt   DateTime @default(now())
+
+  lesson     Lesson            @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  instructor InstructorProfile @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId, recordedAt])
+  @@index([instructorId, recordedAt])
+}
+
+model IncidentReport {
+  id           String    @id @default(cuid())
+  lessonId     String?
+  vehicleId    String?
+  instructorId String
+  type         String    // BREAKDOWN | DELAY | LEARNER_ABSENT | ROUTE_ISSUE | ACCIDENT | OTHER
+  description  String
+  status       String    @default("OPEN") // OPEN | RESOLVED
+  resolvedById String?
+  resolvedNote String?
+  resolvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  lesson     Lesson?           @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  vehicle    Vehicle?          @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  instructor InstructorProfile @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([instructorId])
 }
 
 model SkillProgress {

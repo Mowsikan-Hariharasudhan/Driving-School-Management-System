@@ -11,6 +11,8 @@ const leaveRoutes = require('./routes/leaveRoutes');
 const licenceRoutes = require('./routes/licenceRoutes');
 const fleetRoutes = require('./routes/fleetRoutes');
 const financeRoutes = require('./routes/financeRoutes');
+const routeRoutes = require('./routes/routeRoutes');
+const integrationRoutes = require('./routes/integrationRoutes');
 
 const app = express();
 
@@ -31,6 +33,8 @@ app.use('/api/leaves', leaveRoutes);
 app.use('/api/licences', licenceRoutes);
 app.use('/api/fleet', fleetRoutes);
 app.use('/api/finance', financeRoutes);
+app.use('/api/routes', routeRoutes);
+app.use('/api/operations', integrationRoutes);
 
 // 404 fallback
 app.use((_req, res) => {
