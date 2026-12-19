@@ -5,6 +5,8 @@ import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import EnquiriesPage from './pages/EnquiriesPage';
 import LearnersPage from './pages/LearnersPage';
+import CreateLearnerPage from './pages/CreateLearnerPage';
+import UsersPage from './pages/UsersPage';
 import SchedulingPage from './pages/SchedulingPage';
 import TrainingPage from './pages/TrainingPage';
 import LicencePage from './pages/LicencePage';
@@ -29,6 +31,8 @@ export default function App() {
           <Route path="/" element={<Protected><DashboardPage /></Protected>} />
           <Route path="/enquiries" element={<Protected><EnquiriesPage /></Protected>} />
           <Route path="/learners" element={<Protected><LearnersPage /></Protected>} />
+          <Route path="/learners/new" element={<Protected><CreateLearnerPage /></Protected>} />
+          <Route path="/users" element={<Protected><UsersPage /></Protected>} />
           <Route path="/scheduling" element={<Protected><SchedulingPage /></Protected>} />
           <Route path="/training" element={<Protected><TrainingPage /></Protected>} />
           <Route path="/licences" element={<Protected><LicencePage /></Protected>} />

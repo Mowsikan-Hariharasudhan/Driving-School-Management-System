@@ -192,22 +192,43 @@ model Enquiry {
 }
 
 model LearnerProfile {
-  id                     String   @id @default(cuid())
-  userId                 String   @unique
-  learnerCode            String   @unique
-  parentUserId           String?
-  pickupAddress          String?
-  prefersWomanInstructor Boolean  @default(false)
-  idProofRef             String?
-  addressProofRef        String?
-  photoRef               String?
-  documentsVerified      Boolean  @default(false)
-  enrollmentSigned       Boolean  @default(false)
-  signedAt               DateTime?
-  hasExistingLicence     Boolean  @default(false)
-  testReadinessScore     Int      @default(0)
-  createdAt              DateTime @default(now())
-  updatedAt              DateTime @updatedAt
+  id                          String    @id @default(cuid())
+  userId                      String    @unique
+  learnerCode                 String    @unique
+  parentUserId                String?
+  pickupAddress               String?
+  prefersWomanInstructor      Boolean   @default(false)
+  idProofRef                  String?
+  addressProofRef             String?
+  photoRef                    String?
+  documentsVerified           Boolean   @default(false)
+  enrollmentSigned            Boolean   @default(false)
+  signedAt                    DateTime?
+  hasExistingLicence          Boolean   @default(false)
+  // Extended RTO / India-licence details (optional for quick enquiry conversion)
+  firstName                   String?
+  middleName                  String?
+  lastName                    String?
+  dob                         DateTime?
+  age                         Int?
+  guardianName                String?
+  mobileNumber                String?
+  classOfVehicles             String[]  @default([])
+  aadharNumber                String?   @unique
+  gender                      String?
+  educationalQualification    String?
+  bloodGroup                  String?
+  houseDoorFlatNo             String?
+  streetLocalityPoliceStation String?
+  locationLandmark            String?
+  villageTown                 String?
+  subDistTalukMandal          String?
+  district                    String?
+  state                       String?
+  pinCode                     String?
+  testReadinessScore          Int       @default(0)
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
 
   user           User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   parentUser     User?                 @relation("ParentToLearners", fields: [parentUserId], references: [id])
