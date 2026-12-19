@@ -9,11 +9,14 @@ import {
   Send,
 } from 'lucide-react';
 import { api, formatDateTime } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { KpiCard } from '../components/KpiCard';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
 
 export default function InstructorDashboardPage() {
+  const { user } = useAuth();
+  const isInstructor = user?.subRole === 'INSTRUCTOR';
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
@@ -143,7 +146,8 @@ export default function InstructorDashboardPage() {
     <div>
       <div className="control-bar">
         <div className="page-title-row">
-          <h1 className="page-title">Instructor Workspace</h1>
+          <h1 className="page-title">{isInstructor ? 'My Instructor Workspace' : 'Instructor Sessions Monitor'}</h1>
+          {!isInstructor && <span className="badge badge-purple">Monitoring Mode (Read-only Actions)</span>}
         </div>
         {gpsStatus && <span className="badge badge-green"><MapPin size={12} style={{ marginRight: 4 }} />{gpsStatus}</span>}
       </div>
@@ -185,13 +189,14 @@ export default function InstructorDashboardPage() {
 
       <div className="card">
         <div className="card-header">
-          <h2 className="card-title">My Assigned Sessions</h2>
+          <h2 className="card-title">{isInstructor ? 'My Assigned Sessions' : 'All Instructor Sessions'}</h2>
         </div>
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Assignment</th>
+                {!isInstructor && <th>Instructor</th>}
                 <th>Learner &amp; Course</th>
                 <th>Vehicle</th>
                 <th>Route</th>
@@ -204,6 +209,7 @@ export default function InstructorDashboardPage() {
               {assignments.map((ls) => (
                 <tr key={ls.id}>
                   <td><span className="ref-link">{ls.lessonCode}</span></td>
+                  {!isInstructor && <td><strong>{ls.instructor?.user?.name || '—'}</strong></td>}
                   <td>
                     <div style={{ fontWeight: 600 }}>{ls.learner.user.name}</div>
                     <div style={{ fontSize: 11.5, color: '#7c8594' }}>{ls.enrollment?.course?.name || ls.type}</div>
@@ -217,15 +223,15 @@ export default function InstructorDashboardPage() {
                   </td>
                   <td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                      {ls.status === 'SCHEDULED' && !ls.acknowledgedAt && (
+                      {isInstructor && ls.status === 'SCHEDULED' && !ls.acknowledgedAt && (
                         <button className="btn btn-sm" onClick={() => handleAcknowledge(ls.id)}>Ack</button>
                       )}
-                      {ls.status === 'SCHEDULED' && !ls.actualStartTime && (
+                      {isInstructor && ls.status === 'SCHEDULED' && !ls.actualStartTime && (
                         <button className="btn btn-success btn-sm" onClick={() => handleStart(ls.id)} title="Start Session">
                           <Play size={12} /> Start
                         </button>
                       )}
-                      {ls.status === 'SCHEDULED' && ls.actualStartTime && (
+                      {isInstructor && ls.status === 'SCHEDULED' && ls.actualStartTime && (
                         <button className="btn btn-primary btn-sm" onClick={() => handleComplete(ls.id)}>
                           <CheckCircle2 size={12} /> Done
                         </button>
@@ -233,7 +239,7 @@ export default function InstructorDashboardPage() {
                       <button className="btn btn-sm" onClick={() => openDetail(ls)} title="Messages & Details">
                         <MessageSquare size={12} /> {ls._count?.messages || 0}
                       </button>
-                      {ls.status === 'SCHEDULED' && (
+                      {isInstructor && ls.status === 'SCHEDULED' && (
                         <button className="btn btn-danger btn-sm" onClick={() => setIncidentModal(ls)} title="Report Incident">
                           <AlertTriangle size={12} />
                         </button>

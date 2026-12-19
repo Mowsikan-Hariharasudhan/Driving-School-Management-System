@@ -58,6 +58,8 @@ export default function SchedulingPage() {
 
   const [showBook, setShowBook] = useState(false);
   const [completing, setCompleting] = useState(null);
+  const [cancelling, setCancelling] = useState(null);
+  const [cancelReason, setCancelReason] = useState('');
   const [rescheduling, setRescheduling] = useState(null);
   const [availability, setAvailability] = useState(null);
   const [availLoading, setAvailLoading] = useState(false);
@@ -189,16 +191,20 @@ export default function SchedulingPage() {
     }
   }
 
-  async function handleCancel(lesson) {
+  async function handleCancelConfirm(e) {
+    e.preventDefault();
+    if (!cancelling) return;
     setErr('');
     setMsg('');
     try {
-      const res = await api.post(`/lessons/${lesson.id}/cancel`, { reason: 'Cancelled from schedule view' });
+      const res = await api.post(`/lessons/${cancelling.id}/cancel`, { reason: cancelReason.trim() });
       setMsg(
         res.data.lessonDeducted
           ? 'Late cancellation (<3h): 1 lesson consumed from course balance.'
           : 'Lesson cancelled on time — no course lesson deducted.'
       );
+      setCancelling(null);
+      setCancelReason('');
       load();
     } catch (e2) {
       setErr(e2.message);
@@ -398,7 +404,7 @@ export default function SchedulingPage() {
                                   <button
                                     className="btn btn-danger btn-sm"
                                     style={{ padding: '2px 6px', fontSize: 10.5 }}
-                                    onClick={() => handleCancel(slotLesson)}
+                                    onClick={() => { setCancelling(slotLesson); setCancelReason(''); }}
                                   >
                                     Cancel
                                   </button>
@@ -501,7 +507,7 @@ export default function SchedulingPage() {
                               <RefreshCw size={13} />
                             </button>
                           )}
-                          <button className="btn btn-danger btn-sm" onClick={() => handleCancel(l)} title="Cancel">
+                          <button className="btn btn-danger btn-sm" onClick={() => { setCancelling(l); setCancelReason(''); }} title="Cancel">
                             <XCircle size={13} />
                           </button>
                         </div>
@@ -705,6 +711,36 @@ export default function SchedulingPage() {
             <button type="submit" className="btn btn-primary">Save Reschedule</button>
           </div>
         </form>
+      </Modal>
+      {/* Cancel Lesson Modal (warns about <3h late cancellation penalty!) */}
+      <Modal open={Boolean(cancelling)} title={`Cancel Lesson — ${cancelling?.lessonCode}`} onClose={() => setCancelling(null)}>
+        {cancelling && (() => {
+          const hrsLeft = (new Date(cancelling.startTime).getTime() - Date.now()) / 3600000;
+          const isLate = hrsLeft < 3;
+          return (
+            <form onSubmit={handleCancelConfirm} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className={isLate ? 'alert alert-error' : 'alert alert-success'} style={{ marginBottom: 0 }}>
+                {isLate
+                  ? '⚠ Less than 3 hours before start time — cancelling will consume 1 lesson from the learner’s course balance.'
+                  : `On-time cancellation (${Math.max(0, Math.round(hrsLeft))}h remaining) — no lesson will be deducted.`}
+              </div>
+              <div className="field">
+                <label>Cancellation Reason</label>
+                <textarea
+                  rows={2}
+                  required
+                  placeholder="Enter reason for cancelling this lesson..."
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                <button type="button" className="btn" onClick={() => setCancelling(null)}>Keep Lesson</button>
+                <button type="submit" className="btn btn-danger">Confirm Cancellation</button>
+              </div>
+            </form>
+          );
+        })()}
       </Modal>
     </div>
   );

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Award, CheckCircle } from 'lucide-react';
+import { Award, CheckCircle, Plus } from 'lucide-react';
 import { api, formatDateTime } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import ProgressBar from '../components/ProgressBar';
+import Modal from '../components/Modal';
 
 const QUIZ_QUESTIONS = [
   { q: 'What does an octagonal red sign indicate?', opts: ['Give Way', 'STOP completely', 'No Parking', 'Hospital Ahead'], ans: 1 },
@@ -15,10 +16,14 @@ const QUIZ_QUESTIONS = [
 export default function TrainingPage() {
   const { user } = useAuth();
   const isLearner = user?.subRole === 'LEARNER';
+  const canRateSkills = user?.role === 'ADMIN' || user?.subRole === 'INSTRUCTOR' || user?.subRole === 'STAFF';
   const [learners, setLearners] = useState([]);
   const [selectedLearnerId, setSelectedLearnerId] = useState('');
   const [answers, setAnswers] = useState({});
   const [quizResult, setQuizResult] = useState(null);
+  const [ratingLearner, setRatingLearner] = useState(null);
+  const [skillForm, setSkillForm] = useState({ skillName: 'Steering Control', rating: 3, note: '' });
+  const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
 
   useEffect(() => {
@@ -42,6 +47,23 @@ export default function TrainingPage() {
     } catch (e) { setErr(e.message); }
   }
 
+  async function submitSkill(e) {
+    e.preventDefault();
+    setErr(''); setMsg('');
+    try {
+      await api.post(`/learners/${ratingLearner.id}/skills`, {
+        skillName: skillForm.skillName,
+        rating: Number(skillForm.rating),
+        note: skillForm.note,
+      });
+      setMsg(`Updated "${skillForm.skillName}" (${skillForm.rating}/5) for ${ratingLearner.user.name}.`);
+      setRatingLearner(null);
+      setSkillForm({ skillName: 'Steering Control', rating: 3, note: '' });
+      const refreshed = await api.get('/learners');
+      setLearners(refreshed.data);
+    } catch (e2) { setErr(e2.message); }
+  }
+
   return (
     <div>
       <div className="control-bar">
@@ -49,17 +71,30 @@ export default function TrainingPage() {
       </div>
 
       {err && <div className="alert alert-error">{err}</div>}
+      {msg && <div className="alert alert-success">{msg}</div>}
 
       <div className="grid-2">
         <div className="card">
           <div className="card-header"><h2 className="card-title">Learner Skill Progress (Shared for Instructors & Parents)</h2></div>
           {learners.map((l) => (
             <div key={l.id} style={{ padding: '10px 0', borderBottom: '1px solid #f0f1f4' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
                 <strong>{l.user.name} <small style={{ color: '#7c8594' }}>({l.learnerCode})</small></strong>
-                <span className={l.testReadinessScore >= 60 ? 'badge badge-green' : 'badge badge-amber'}>
-                  {l.testReadinessScore >= 60 ? 'Ready for LL Test' : 'Needs Practice'} ({l.testReadinessScore}%)
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span className={l.testReadinessScore >= 60 ? 'badge badge-green' : 'badge badge-amber'}>
+                    {l.testReadinessScore >= 60 ? 'Ready for LL Test' : 'Needs Practice'} ({l.testReadinessScore}%)
+                  </span>
+                  {canRateSkills && (
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      style={{ padding: '2px 8px', fontSize: 11 }}
+                      onClick={() => setRatingLearner(l)}
+                    >
+                      <Plus size={11} /> Rate Skill
+                    </button>
+                  )}
+                </div>
               </div>
               {l.skillProgress.length === 0 ? (
                 <div style={{ fontSize: 12, color: '#7c8594' }}>No skill ratings yet.</div>
@@ -155,6 +190,37 @@ export default function TrainingPage() {
           )}
         </div>
       </div>
+
+      <Modal open={Boolean(ratingLearner)} title={`Rate Skill — ${ratingLearner?.user?.name}`} onClose={() => setRatingLearner(null)}>
+        <form onSubmit={submitSkill} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="form-grid">
+            <div className="field">
+              <label>Skill</label>
+              <select value={skillForm.skillName} onChange={(e) => setSkillForm({ ...skillForm, skillName: e.target.value })}>
+                <option>Steering Control</option>
+                <option>Reverse Parking</option>
+                <option>Hill Start</option>
+                <option>Lane Discipline</option>
+                <option>Traffic Signs &amp; Signals</option>
+                <option>Scooter Balance</option>
+                <option>Highway Confidence</option>
+              </select>
+            </div>
+            <div className="field">
+              <label>Rating (1 = Needs Work, 5 = Mastered)</label>
+              <input type="number" min="1" max="5" required value={skillForm.rating} onChange={(e) => setSkillForm({ ...skillForm, rating: e.target.value })} />
+            </div>
+          </div>
+          <div className="field">
+            <label>Instructor Note</label>
+            <textarea rows={2} placeholder="e.g., Clutch control improved on incline" value={skillForm.note} onChange={(e) => setSkillForm({ ...skillForm, note: e.target.value })} />
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <button type="button" className="btn" onClick={() => setRatingLearner(null)}>Cancel</button>
+            <button type="submit" className="btn btn-primary">Save Skill Rating</button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

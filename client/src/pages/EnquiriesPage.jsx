@@ -17,11 +17,11 @@ export default function EnquiriesPage() {
   const [form, setForm] = useState({
     name: '', phone: '', email: '', source: 'CALL', vehicleType: 'CAR',
     courseId: '', pickupAddress: '', hasLearnerLicence: false,
-    prefersWomanInstructor: false, wantsTrialLesson: false, notes: '',
+    prefersWomanInstructor: false, wantsTrialLesson: false, trialScheduledAt: '', notes: '',
   });
   const [convForm, setConvForm] = useState({
-    courseId: '', idProofRef: 'AADHAAR-VERIFIED', addressProofRef: 'ADDRESS-VERIFIED',
-    photoRef: 'PHOTO-CAPTURED', enrollmentSigned: true,
+    courseId: '', idProofRef: '', addressProofRef: '',
+    photoRef: '', enrollmentSigned: false,
   });
 
   async function load() {
@@ -190,6 +190,16 @@ export default function EnquiriesPage() {
             <label><input type="checkbox" checked={form.prefersWomanInstructor} onChange={(e) => setForm({ ...form, prefersWomanInstructor: e.target.checked })} /> Woman Instructor</label>
             <label><input type="checkbox" checked={form.wantsTrialLesson} onChange={(e) => setForm({ ...form, wantsTrialLesson: e.target.checked })} /> Trial Lesson First</label>
           </div>
+          {form.wantsTrialLesson && (
+            <div className="field">
+              <label>Trial Lesson Date &amp; Time</label>
+              <input
+                type="datetime-local"
+                value={form.trialScheduledAt}
+                onChange={(e) => setForm({ ...form, trialScheduledAt: e.target.value })}
+              />
+            </div>
+          )}
           <div className="field"><label>Notes</label><textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <button type="button" className="btn" onClick={() => setShowCreate(false)}>Cancel</button>
@@ -209,9 +219,9 @@ export default function EnquiriesPage() {
                 {courses.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.totalLessons} lessons)</option>)}
               </select>
             </div>
-            <div className="field"><label>ID Proof Ref</label><input value={convForm.idProofRef} onChange={(e) => setConvForm({ ...convForm, idProofRef: e.target.value })} /></div>
-            <div className="field"><label>Address Proof Ref</label><input value={convForm.addressProofRef} onChange={(e) => setConvForm({ ...convForm, addressProofRef: e.target.value })} /></div>
-            <div className="field"><label>Photo Ref</label><input value={convForm.photoRef} onChange={(e) => setConvForm({ ...convForm, photoRef: e.target.value })} /></div>
+            <div className="field"><label>ID Proof Ref</label><input required placeholder="e.g., AADHAAR-XXXX-1234" value={convForm.idProofRef} onChange={(e) => setConvForm({ ...convForm, idProofRef: e.target.value })} /></div>
+            <div className="field"><label>Address Proof Ref</label><input required placeholder="e.g., ELEC-BILL-8812" value={convForm.addressProofRef} onChange={(e) => setConvForm({ ...convForm, addressProofRef: e.target.value })} /></div>
+            <div className="field"><label>Photo Ref</label><input placeholder="e.g., PHOTO-2026.jpg" value={convForm.photoRef} onChange={(e) => setConvForm({ ...convForm, photoRef: e.target.value })} /></div>
           </div>
           <label style={{ fontSize: 12.5 }}>
             <input type="checkbox" checked={convForm.enrollmentSigned} onChange={(e) => setConvForm({ ...convForm, enrollmentSigned: e.target.checked })} /> Digital enrollment form signed on learner's phone
