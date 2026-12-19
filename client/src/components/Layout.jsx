@@ -1,7 +1,23 @@
-import { NavLink } from 'react-router-dom';
-import { Grid, UserPlus, Users } from 'lucide-react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { Grid, UserPlus, Users, LogOut } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 export default function Layout({ children }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const initials = (user?.name || 'U')
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  function handleLogout() {
+    logout();
+    navigate('/login');
+  }
+
   return (
     <div>
       <header className="topbar">
@@ -21,6 +37,13 @@ export default function Layout({ children }) {
 
         <div className="topbar-right">
           <span className="topbar-company">FirstGear (Pune)</span>
+          <div className="user-pill">
+            <span className="avatar">{initials}</span>
+            <span>{user?.name}</span>
+          </div>
+          <button className="icon-btn" onClick={handleLogout} title="Sign Out">
+            <LogOut size={16} />
+          </button>
         </div>
       </header>
 
@@ -41,6 +64,14 @@ export default function Layout({ children }) {
             <Users size={16} />
             <span>Other Users</span>
           </NavLink>
+
+          <div className="sidebar-role-tag">
+            <div>
+              <strong>{user?.role}</strong>
+              {user?.subRole ? ` · ${user.subRole}` : ''}
+            </div>
+            <div style={{ marginTop: 2 }}>{user?.email}</div>
+          </div>
         </aside>
 
         <main className="main-area">{children}</main>

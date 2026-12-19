@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const { z } = require('zod');
 const prisma = require('../config/prisma');
 const { ApiError, asyncHandler } = require('../middleware/errorHandler');
+const { authenticate, requireRoles } = require('../middleware/auth');
 
 function computeAge(dob) {
   const today = new Date();
@@ -15,7 +16,7 @@ function computeAge(dob) {
 }
 
 // List all users (ADMIN, EMPLOYEE, LEARNER) with optional ?role= filter
-router.get('/users', asyncHandler(async (req, res) => {
+router.get('/users', authenticate, requireRoles('ADMIN', 'EMPLOYEE'), asyncHandler(async (req, res) => {
   const { role } = req.query;
   const where = role && ['ADMIN', 'EMPLOYEE', 'LEARNER'].includes(String(role))
     ? { role: String(role) }
@@ -49,7 +50,7 @@ router.get('/users', asyncHandler(async (req, res) => {
 }));
 
 // Create ADMIN or EMPLOYEE (HR | OFFICE | INSTRUCTOR) user
-router.post('/users', asyncHandler(async (req, res) => {
+router.post('/users', authenticate, requireRoles('ADMIN', 'EMPLOYEE'), asyncHandler(async (req, res) => {
   const optionalText = z.string().trim().optional().nullable().transform((v) => (v ? v : null));
   const schema = z.object({
     name: z.string().trim().min(2, 'Full name is required'),
@@ -136,7 +137,7 @@ router.post('/users', asyncHandler(async (req, res) => {
 const pinCache = new Map();
 
 // Real-time Indian PIN Code lookup via India Post API (cached for fast responses)
-router.get('/address/pincode/:pin', asyncHandler(async (req, res) => {
+router.get('/address/pincode/:pin', authenticate, asyncHandler(async (req, res) => {
   const pin = String(req.params.pin || '').trim();
   if (!/^\d{6}$/.test(pin)) {
     throw new ApiError(400, 'PIN code must be exactly 6 digits.');
@@ -184,7 +185,7 @@ router.get('/address/pincode/:pin', asyncHandler(async (req, res) => {
 }));
 
 // Create Learner (maps directly to User + LearnerProfile in PostgreSQL schema)
-router.post('/learners', asyncHandler(async (req, res) => {
+router.post('/learners', authenticate, requireRoles('ADMIN', 'EMPLOYEE'), asyncHandler(async (req, res) => {
   const optionalText = z.string().trim().optional().nullable().transform((v) => (v ? v : null));
   const schema = z.object({
     firstName: z.string().trim().min(1, 'First name is required'),

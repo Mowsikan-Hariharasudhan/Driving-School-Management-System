@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const { errorHandler } = require('./middleware/errorHandler');
+const authRoutes = require('./routes/authRoutes');
 const coreRoutes = require('./routes/coreRoutes');
 
 const app = express();
@@ -22,7 +23,8 @@ app.get('/api/health', (_req, res) => {
   res.json({ success: true, service: 'FirstGear DSMS API', timestamp: new Date().toISOString() });
 });
 
-// Learner routes
+// Auth & domain routes
+app.use('/api/auth', authRoutes);
 app.use('/api', coreRoutes);
 
 // 404 fallback

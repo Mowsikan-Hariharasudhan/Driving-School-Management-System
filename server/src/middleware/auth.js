@@ -3,8 +3,7 @@ const prisma = require('../config/prisma');
 const { ApiError } = require('./errorHandler');
 
 /**
- * Verifies JWT bearer token and attaches fresh user profile (including
- * learnerProfile / instructorProfile / linkedLearners IDs) to req.user.
+ * Verifies JWT bearer token and attaches fresh user profile to req.user.
  */
 async function authenticate(req, res, next) {
   try {
@@ -34,7 +33,6 @@ async function authenticate(req, res, next) {
         isActive: true,
         learnerProfile: { select: { id: true, learnerCode: true } },
         instructorProfile: { select: { id: true, employeeCode: true, gender: true } },
-        linkedLearners: { select: { id: true, learnerCode: true } },
       },
     });
 
@@ -50,7 +48,7 @@ async function authenticate(req, res, next) {
 }
 
 /**
- * Enforces top-level 3-category RBAC (ADMIN | EMPLOYEE | USER).
+ * Enforces top-level RBAC (ADMIN | EMPLOYEE | LEARNER).
  */
 function requireRoles(...allowedRoles) {
   return (req, res, next) => {
@@ -63,12 +61,11 @@ function requireRoles(...allowedRoles) {
 }
 
 /**
- * Enforces fine-grained sub-role permissions (OWNER | INSTRUCTOR | STAFF | HR | LEARNER | PARENT).
+ * Enforces employee sub-role permissions (HR | OFFICE | INSTRUCTOR).
  */
 function requireSubRoles(...allowedSubRoles) {
   return (req, res, next) => {
     if (!req.user) return next(new ApiError(401, 'Authentication required.'));
-    // ADMIN (OWNER) always has administrative access
     if (req.user.role === 'ADMIN') return next();
     if (!allowedSubRoles.includes(req.user.subRole)) {
       return next(new ApiError(403, `Access denied. Required sub-role: ${allowedSubRoles.join(' or ')}`));
@@ -78,15 +75,11 @@ function requireSubRoles(...allowedSubRoles) {
 }
 
 /**
- * Checks whether the current user is allowed to access a specific learner's private records.
- * - ADMIN & EMPLOYEE (STAFF, HR, INSTRUCTOR): allowed
- * - USER/LEARNER: only their own learnerProfile
- * - USER/PARENT: only their linked child learnerProfile(s)
+ * Checks whether the current user is allowed to access a specific learner's records.
  */
 function canAccessLearner(user, learnerId) {
   if (user.role === 'ADMIN' || user.role === 'EMPLOYEE') return true;
-  if (user.subRole === 'LEARNER' && user.learnerProfile?.id === learnerId) return true;
-  if (user.subRole === 'PARENT' && user.linkedLearners?.some((l) => l.id === learnerId)) return true;
+  if (user.role === 'LEARNER' && user.learnerProfile?.id === learnerId) return true;
   return false;
 }
 
