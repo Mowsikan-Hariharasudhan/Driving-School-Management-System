@@ -24,18 +24,23 @@ const INITIAL_FORM = {
 export default function UsersPage() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [users, setUsers] = useState([]);
+  const [loadingUsers, setLoadingUsers] = useState(true);
   const [roleFilter, setRoleFilter] = useState('ALL');
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [lastCreatedId, setLastCreatedId] = useState(null);
 
   async function loadUsers() {
+    setLoadingUsers(true);
     try {
       const res = await api.get('/users');
       setUsers(res.data || []);
     } catch (err) {
       setError(err.message || 'Failed to load users.');
+    } finally {
+      setLoadingUsers(false);
     }
   }
 
@@ -90,6 +95,7 @@ export default function UsersPage() {
       };
       const res = await api.post('/users', payload);
       const created = res.data;
+      setLastCreatedId(created.id);
       setSuccessMsg(
         `Created ${created.role}${created.subRole ? ` (${created.subRole})` : ''}: ${created.name} (${created.email})`
       );
@@ -323,52 +329,109 @@ export default function UsersPage() {
           </div>
         </div>
 
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Role</th>
-                <th>Sub-Category</th>
-                <th>Details</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredUsers.length === 0 ? (
-                <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', color: '#7c8594', padding: 18 }}>
-                    No users found.
-                  </td>
-                </tr>
-              ) : (
-                filteredUsers.map((u) => (
-                  <tr key={u.id}>
-                    <td style={{ fontWeight: 600 }}>{u.name}</td>
-                    <td>{u.email}</td>
-                    <td>{u.phone}</td>
-                    <td><span className="badge badge-purple">{u.role}</span></td>
-                    <td>{u.subRole ? <span className="badge badge-blue">{u.subRole}</span> : '—'}</td>
-                    <td style={{ fontSize: 12, color: '#4b5563' }}>
-                      {u.instructorProfile
-                        ? `${u.instructorProfile.employeeCode} · ${u.instructorProfile.shift}`
-                        : u.learnerProfile
-                          ? `${u.learnerProfile.learnerCode}${u.learnerProfile.classOfVehicles?.length ? ` · ${u.learnerProfile.classOfVehicles.join(', ')}` : ''}`
-                          : '—'}
-                    </td>
-                    <td>
+        {loadingUsers ? (
+          <div className="user-card-grid" aria-busy="true" aria-label="Loading users">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="user-card">
+                <div className="user-card-header">
+                  <div className="user-card-identity">
+                    <div className="skeleton skeleton-avatar" />
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 120 }}>
+                      <div className="skeleton skeleton-title" />
+                      <div className="skeleton skeleton-line" style={{ width: '70%' }} />
+                    </div>
+                  </div>
+                  <div className="skeleton skeleton-badge" />
+                </div>
+                <div className="user-card-meta" style={{ gap: 8 }}>
+                  <div className="skeleton skeleton-line" style={{ width: '80%' }} />
+                  <div className="skeleton skeleton-line" style={{ width: '55%' }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="user-card-grid">
+            {busy && (
+              <div className="user-card" aria-busy="true" aria-label="Creating user">
+                <div className="user-card-header">
+                  <div className="user-card-identity">
+                    <div className="skeleton skeleton-avatar" />
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 120 }}>
+                      <div className="skeleton skeleton-title" />
+                      <div className="skeleton skeleton-line" style={{ width: '65%' }} />
+                    </div>
+                  </div>
+                  <div className="skeleton skeleton-badge" />
+                </div>
+                <div className="user-card-meta" style={{ gap: 8 }}>
+                  <div className="skeleton skeleton-line" style={{ width: '78%' }} />
+                  <div className="skeleton skeleton-line" style={{ width: '50%' }} />
+                </div>
+              </div>
+            )}
+
+            {filteredUsers.length === 0 && !busy ? (
+              <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: '#7c8594', padding: 18 }}>
+                No users found.
+              </div>
+            ) : (
+              filteredUsers.map((u) => {
+                const initials = (u.name || 'U')
+                  .split(' ')
+                  .map((p) => p[0])
+                  .join('')
+                  .slice(0, 2)
+                  .toUpperCase();
+                return (
+                  <div
+                    key={u.id}
+                    className={`user-card${u.id === lastCreatedId ? ' user-card-highlight' : ''}`}
+                  >
+                    <div className="user-card-header">
+                      <div className="user-card-identity">
+                        <span className="user-card-avatar">{initials}</span>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 700, fontSize: 14, color: '#1f2937', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {u.name}
+                          </div>
+                          <div style={{ fontSize: 12, color: '#6b7280', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {u.email}
+                          </div>
+                        </div>
+                      </div>
                       <span className={`badge ${u.isActive ? 'badge-green' : 'badge-red'}`}>
                         {u.isActive ? 'ACTIVE' : 'INACTIVE'}
                       </span>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <span className="badge badge-purple">{u.role}</span>
+                      {u.subRole && <span className="badge badge-blue">{u.subRole}</span>}
+                    </div>
+
+                    <div className="user-card-meta">
+                      <div><strong>Phone:</strong> {u.phone}</div>
+                      {u.instructorProfile && (
+                        <div>
+                          <strong>Instructor:</strong> {u.instructorProfile.employeeCode} · {u.instructorProfile.shift}
+                        </div>
+                      )}
+                      {u.learnerProfile && (
+                        <div>
+                          <strong>Learner:</strong> {u.learnerProfile.learnerCode}
+                          {u.learnerProfile.classOfVehicles?.length
+                            ? ` · ${u.learnerProfile.classOfVehicles.join(', ')}`
+                            : ''}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

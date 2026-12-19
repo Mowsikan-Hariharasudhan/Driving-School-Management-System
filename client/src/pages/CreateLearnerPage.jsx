@@ -227,11 +227,59 @@ export default function CreateLearnerPage() {
 
       {error && <div className="alert alert-error">{error}</div>}
 
-      {createdLearner && (
-        <div className="alert alert-success">
-          Learner created: <strong>{createdLearner.name}</strong>{' '}
-          (ID: <code>{createdLearner.learnerProfile?.id}</code> · Code:{' '}
-          <strong>{createdLearner.learnerProfile?.learnerCode}</strong>)
+      {busy && (
+        <div className="user-card" style={{ marginBottom: 14 }} aria-busy="true" aria-label="Creating learner">
+          <div className="user-card-header">
+            <div className="user-card-identity">
+              <div className="skeleton skeleton-avatar" />
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 160 }}>
+                <div className="skeleton skeleton-title" />
+                <div className="skeleton skeleton-line" style={{ width: '40%' }} />
+              </div>
+            </div>
+            <div className="skeleton skeleton-badge" />
+          </div>
+          <div className="user-card-meta" style={{ gap: 8 }}>
+            <div className="skeleton skeleton-line" style={{ width: '75%' }} />
+            <div className="skeleton skeleton-line" style={{ width: '58%' }} />
+          </div>
+        </div>
+      )}
+
+      {!busy && createdLearner && (
+        <div className="user-card user-card-highlight" style={{ marginBottom: 14 }}>
+          <div className="user-card-header">
+            <div className="user-card-identity">
+              <span className="user-card-avatar">
+                {(createdLearner.name || 'L').split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase()}
+              </span>
+              <div>
+                <div style={{ fontWeight: 700, fontSize: 14.5, color: '#1f2937' }}>{createdLearner.name}</div>
+                <div style={{ fontSize: 12, color: '#6b7280' }}>
+                  {createdLearner.learnerProfile?.learnerCode} · ID: <code>{createdLearner.learnerProfile?.id}</code>
+                </div>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+              <span className="badge badge-purple">{createdLearner.role}</span>
+              <span className="badge badge-green">CREATED</span>
+            </div>
+          </div>
+          <div className="user-card-meta">
+            <div>
+              <strong>Contact:</strong> {createdLearner.learnerProfile?.mobileNumber} · {createdLearner.email}
+            </div>
+            <div>
+              <strong>COV:</strong> {(createdLearner.learnerProfile?.classOfVehicles || []).join(', ')} ·{' '}
+              <strong>Age:</strong> {createdLearner.learnerProfile?.age} ·{' '}
+              <strong>Blood Group:</strong> {createdLearner.learnerProfile?.bloodGroup}
+            </div>
+            <div>
+              <strong>Address:</strong>{' '}
+              {createdLearner.learnerProfile?.villageTown}, {createdLearner.learnerProfile?.district},{' '}
+              {createdLearner.learnerProfile?.state} - {createdLearner.learnerProfile?.pinCode}
+            </div>
+          </div>
         </div>
       )}
 
@@ -421,7 +469,9 @@ export default function CreateLearnerPage() {
                 title="Enter 6-digit Pin Code"
                 placeholder="Enter 6-digit Pin Code (e.g. 411038)"
               />
-              {pinStatus.message && (
+              {pinStatus.state === 'loading' ? (
+                <div className="skeleton skeleton-line" style={{ width: '65%', height: 10, marginTop: 4 }} />
+              ) : pinStatus.message ? (
                 <small
                   style={{
                     fontSize: 11.5,
@@ -435,7 +485,7 @@ export default function CreateLearnerPage() {
                 >
                   {pinStatus.message}
                 </small>
-              )}
+              ) : null}
             </div>
 
             <div className="field">
