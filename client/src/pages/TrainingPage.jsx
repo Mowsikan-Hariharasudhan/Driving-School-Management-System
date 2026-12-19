@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Award, CheckCircle } from 'lucide-react';
-import { api } from '../services/api';
+import { api, formatDateTime } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import ProgressBar from '../components/ProgressBar';
 
 const QUIZ_QUESTIONS = [
@@ -12,6 +13,8 @@ const QUIZ_QUESTIONS = [
 ];
 
 export default function TrainingPage() {
+  const { user } = useAuth();
+  const isLearner = user?.subRole === 'LEARNER';
   const [learners, setLearners] = useState([]);
   const [selectedLearnerId, setSelectedLearnerId] = useState('');
   const [answers, setAnswers] = useState({});
@@ -74,41 +77,80 @@ export default function TrainingPage() {
 
         <div className="card">
           <div className="card-header">
-            <h2 className="card-title"><Award size={15} style={{ verticalAlign: 'middle', marginRight: 6 }} />Road Signs & Rules Practice Test</h2>
+            <h2 className="card-title">
+              <Award size={15} style={{ verticalAlign: 'middle', marginRight: 6 }} />
+              {isLearner ? 'Road Signs & Rules Practice Test' : 'LL Practice Test Readiness Summary'}
+            </h2>
           </div>
 
-          <div className="field" style={{ marginBottom: 12 }}>
-            <label>Learner Taking Test</label>
-            <select value={selectedLearnerId} onChange={(e) => setSelectedLearnerId(e.target.value)}>
-              {learners.map((l) => <option key={l.id} value={l.id}>{l.user.name} ({l.learnerCode})</option>)}
-            </select>
-          </div>
+          {isLearner ? (
+            <>
+              {QUIZ_QUESTIONS.map((q, idx) => (
+                <div key={idx} style={{ marginBottom: 12, paddingBottom: 10, borderBottom: '1px solid #f0f1f4' }}>
+                  <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 12.5 }}>{idx + 1}. {q.q}</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                    {q.opts.map((opt, oi) => (
+                      <label key={oi} style={{ fontSize: 12, display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' }}>
+                        <input
+                          type="radio"
+                          name={`q-${idx}`}
+                          checked={answers[idx] === oi}
+                          onChange={() => setAnswers({ ...answers, [idx]: oi })}
+                        />
+                        {opt}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ))}
 
-          {QUIZ_QUESTIONS.map((q, idx) => (
-            <div key={idx} style={{ marginBottom: 12, paddingBottom: 10, borderBottom: '1px solid #f0f1f4' }}>
-              <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 12.5 }}>{idx + 1}. {q.q}</div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                {q.opts.map((opt, oi) => (
-                  <label key={oi} style={{ fontSize: 12, display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' }}>
-                    <input
-                      type="radio"
-                      name={`q-${idx}`}
-                      checked={answers[idx] === oi}
-                      onChange={() => setAnswers({ ...answers, [idx]: oi })}
-                    />
-                    {opt}
-                  </label>
-                ))}
+              <button className="btn btn-primary" onClick={submitQuiz}><CheckCircle size={14} /> Submit Practice Test</button>
+
+              {quizResult && (
+                <div className={`alert ${quizResult.passed ? 'alert-success' : 'alert-error'}`} style={{ marginTop: 12 }}>
+                  Score: <strong>{quizResult.attempt.score}/{quizResult.attempt.totalQuestions} ({quizResult.percent}%)</strong> —{' '}
+                  {quizResult.passed ? 'Passed! Ready for real LL test.' : 'Keep practising traffic signs.'}
+                </div>
+              )}
+            </>
+          ) : (
+            <div>
+              <p style={{ fontSize: 12.5, color: '#6b7280', marginBottom: 12 }}>
+                Practice tests are taken directly by learners from their own account. Below are the latest recorded results.
+              </p>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Learner</th>
+                      <th>Latest Score</th>
+                      <th>Taken</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {learners.map((l) => {
+                      const latest = l.practiceTests?.[0];
+                      return (
+                        <tr key={l.id}>
+                          <td><strong>{l.user.name}</strong></td>
+                          <td>{latest ? `${latest.score}/${latest.totalQuestions}` : '—'}</td>
+                          <td style={{ color: '#6b7280', fontSize: 12 }}>{latest ? formatDateTime(latest.takenAt) : 'Not attempted'}</td>
+                          <td>
+                            {latest ? (
+                              <span className={latest.passed ? 'badge badge-green' : 'badge badge-red'}>
+                                {latest.passed ? 'Ready' : 'Retry'}
+                              </span>
+                            ) : (
+                              <span className="badge badge-gray">Pending</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-            </div>
-          ))}
-
-          <button className="btn btn-primary" onClick={submitQuiz}><CheckCircle size={14} /> Submit Practice Test</button>
-
-          {quizResult && (
-            <div className={`alert ${quizResult.passed ? 'alert-success' : 'alert-error'}`} style={{ marginTop: 12 }}>
-              Score: <strong>{quizResult.attempt.score}/{quizResult.attempt.totalQuestions} ({quizResult.percent}%)</strong> —{' '}
-              {quizResult.passed ? 'Passed! Ready for real LL test.' : 'Keep practising traffic signs.'}
             </div>
           )}
         </div>

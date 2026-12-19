@@ -73,8 +73,21 @@ router.post('/:id/complete', authenticate, requireSubRoles('INSTRUCTOR', 'STAFF'
   res.json({ success: true, data: result });
 }));
 
-// Cancel lesson (applies <3h late cancellation consumption rule idempotently)
+// Cancel lesson (enforces ownership + applies <3h late cancellation consumption rule idempotently)
 router.post('/:id/cancel', authenticate, asyncHandler(async (req, res) => {
+  const existing = await prisma.lesson.findUnique({
+    where: { id: req.params.id },
+    select: { learnerId: true, instructorId: true },
+  });
+  if (!existing) throw new ApiError(404, 'Lesson not found.');
+
+  const isStaff = req.user.role === 'ADMIN' || req.user.subRole === 'STAFF' || req.user.subRole === 'HR';
+  const isOwnerLearner = req.user.subRole === 'LEARNER' && req.user.learnerProfile?.id === existing.learnerId;
+  const isOwnerInstructor = req.user.subRole === 'INSTRUCTOR' && req.user.instructorProfile?.id === existing.instructorId;
+  if (!isStaff && !isOwnerLearner && !isOwnerInstructor) {
+    throw new ApiError(403, 'Access denied. You cannot cancel another user’s lesson.');
+  }
+
   const { reason, nowOverride } = req.body || {};
   const result = await bookingService.cancelLesson(req.params.id, reason, nowOverride);
   res.json({ success: true, data: result });

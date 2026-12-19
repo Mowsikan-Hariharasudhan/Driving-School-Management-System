@@ -24,18 +24,18 @@ import { api, formatDateTime } from '../services/api';
 
 const ALL_NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
-  { to: '/enquiries', label: 'Enquiries', icon: PhoneIncoming, roles: ['ADMIN', 'EMPLOYEE'] },
+  { to: '/enquiries', label: 'Enquiries', icon: PhoneIncoming, roles: ['ADMIN', 'EMPLOYEE'], subRoles: ['OWNER', 'STAFF', 'HR'] },
   { to: '/learners', label: 'Learners', icon: Users, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
-  { to: '/learners/new', label: 'Create Learner', icon: UserPlus, roles: ['ADMIN', 'EMPLOYEE'] },
-  { to: '/users', label: 'Users & Staff', icon: ShieldCheck, roles: ['ADMIN', 'EMPLOYEE'] },
+  { to: '/learners/new', label: 'Create Learner', icon: UserPlus, roles: ['ADMIN', 'EMPLOYEE'], subRoles: ['OWNER', 'STAFF', 'HR'] },
+  { to: '/users', label: 'Users & Staff', icon: ShieldCheck, roles: ['ADMIN', 'EMPLOYEE'], subRoles: ['OWNER', 'STAFF', 'HR'] },
   { to: '/scheduling', label: 'Scheduling', icon: CalendarClock, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
-  { to: '/instructor', label: 'Instructor Hub', icon: Navigation, roles: ['ADMIN', 'EMPLOYEE'] },
-  { to: '/routes', label: 'Training Routes', icon: Map, roles: ['ADMIN', 'EMPLOYEE'] },
+  { to: '/instructor', label: 'Instructor Hub', icon: Navigation, roles: ['ADMIN', 'EMPLOYEE'], subRoles: ['OWNER', 'INSTRUCTOR', 'STAFF'] },
+  { to: '/routes', label: 'Training Routes', icon: Map, roles: ['ADMIN', 'EMPLOYEE'], subRoles: ['OWNER', 'STAFF', 'HR'] },
   { to: '/training', label: 'Training', icon: GraduationCap, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
   { to: '/licences', label: 'Licence & RTO', icon: FileBadge2, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
   { to: '/fleet', label: 'Fleet', icon: CarFront, roles: ['ADMIN', 'EMPLOYEE'] },
   { to: '/leaves', label: 'Leaves', icon: CalendarOff, roles: ['ADMIN', 'EMPLOYEE'] },
-  { to: '/finance', label: 'Finance', icon: Wallet, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
+  { to: '/finance', label: 'Finance', icon: Wallet, roles: ['ADMIN', 'EMPLOYEE', 'USER'], subRoles: ['OWNER', 'STAFF', 'HR', 'LEARNER', 'PARENT'] },
   { to: '/config', label: 'Configuration', icon: Settings, roles: ['ADMIN'] },
 ];
 
@@ -53,7 +53,11 @@ export default function Layout({ children }) {
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
-  const items = ALL_NAV.filter((n) => n.roles.includes(user?.role));
+  const items = ALL_NAV.filter((n) => {
+    if (!n.roles.includes(user?.role)) return false;
+    if (n.subRoles && user?.role !== 'ADMIN' && !n.subRoles.includes(user?.subRole)) return false;
+    return true;
+  });
   const initials = (user?.name || 'U')
     .split(' ')
     .map((p) => p[0])

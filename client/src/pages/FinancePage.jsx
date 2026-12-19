@@ -85,7 +85,7 @@ export default function FinancePage() {
                       <button className="btn btn-sm" onClick={() => setViewing(inv)} title="View / Print GST Invoice">
                         <Printer size={12} /> Invoice
                       </button>
-                      {user?.role !== 'USER' && inv.status !== 'PAID' && (
+                      {(user?.role === 'ADMIN' || user?.subRole === 'STAFF') && inv.status !== 'PAID' && (
                         <button
                           className="btn btn-success btn-sm"
                           onClick={() => {

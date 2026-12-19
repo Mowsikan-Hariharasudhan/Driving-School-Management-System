@@ -29,6 +29,10 @@ router.put('/courses/:id', authenticate, requireRoles('ADMIN'), asyncHandler(asy
     isActive: z.boolean().optional(),
   });
   const data = schema.parse(req.body);
+  // Only an ADMIN can create another ADMIN account
+  if (data.role === 'ADMIN' && req.user.role !== 'ADMIN') {
+    throw new ApiError(403, 'Only an Admin can create another Admin account.');
+  }
   const updated = await prisma.course.update({ where: { id: req.params.id }, data });
   res.json({ success: true, data: updated });
 }));
@@ -53,6 +57,10 @@ router.put('/config', authenticate, requireRoles('ADMIN'), asyncHandler(async (r
     llValidityMonths: z.coerce.number().int().min(1).optional(),
   });
   const data = schema.parse(req.body);
+  // Only an ADMIN can create another ADMIN account
+  if (data.role === 'ADMIN' && req.user.role !== 'ADMIN') {
+    throw new ApiError(403, 'Only an Admin can create another Admin account.');
+  }
   const config = await prisma.systemConfig.upsert({
     where: { id: 'default' },
     update: data,
@@ -151,10 +159,10 @@ router.post('/learners/:id/skills', authenticate, requireSubRoles('INSTRUCTOR', 
   res.json({ success: true, data: skill });
 }));
 
-// Record online road-signs & traffic rules practice test attempt
+// Record online road-signs & traffic rules practice test attempt (LEARNER only)
 router.post('/learners/:id/practice-tests', authenticate, asyncHandler(async (req, res) => {
-  if (!canAccessLearner(req.user, req.params.id)) {
-    throw new ApiError(403, 'Access denied.');
+  if (req.user.subRole !== 'LEARNER' || req.user.learnerProfile?.id !== req.params.id) {
+    throw new ApiError(403, 'Only the learner themselves can submit a practice test attempt.');
   }
   const { score, totalQuestions } = z.object({
     score: z.coerce.number().int().min(0),
@@ -207,8 +215,8 @@ function computeAge(dob) {
   return age;
 }
 
-// List all users (ADMIN, EMPLOYEE, USER) with optional ?role= filter
-router.get('/users', authenticate, requireRoles('ADMIN', 'EMPLOYEE'), asyncHandler(async (req, res) => {
+// List all users (ADMIN, STAFF, HR only)
+router.get('/users', authenticate, requireSubRoles('STAFF', 'HR'), asyncHandler(async (req, res) => {
   const { role } = req.query;
   const where = role && ['ADMIN', 'EMPLOYEE', 'USER'].includes(String(role))
     ? { role: String(role) }
@@ -241,8 +249,8 @@ router.get('/users', authenticate, requireRoles('ADMIN', 'EMPLOYEE'), asyncHandl
   res.json({ success: true, data: users });
 }));
 
-// Create ADMIN or EMPLOYEE (HR | STAFF | INSTRUCTOR) or USER (PARENT) account
-router.post('/users', authenticate, requireRoles('ADMIN', 'EMPLOYEE'), asyncHandler(async (req, res) => {
+// Create ADMIN (OWNER only) or EMPLOYEE (HR | STAFF | INSTRUCTOR) or USER (PARENT) account
+router.post('/users', authenticate, requireSubRoles('STAFF', 'HR'), asyncHandler(async (req, res) => {
   const optionalText = z.string().trim().optional().nullable().transform((v) => (v ? v : null));
   const schema = z.object({
     name: z.string().trim().min(2, 'Full name is required'),
@@ -263,6 +271,10 @@ router.post('/users', authenticate, requireRoles('ADMIN', 'EMPLOYEE'), asyncHand
   });
 
   const data = schema.parse(req.body);
+  // Only an ADMIN can create another ADMIN account
+  if (data.role === 'ADMIN' && req.user.role !== 'ADMIN') {
+    throw new ApiError(403, 'Only an Admin can create another Admin account.');
+  }
   // Map legacy 'OFFICE' label cleanly to our schema's 'STAFF' subRole
   let effectiveSubRole = data.subRole === 'OFFICE' ? 'STAFF' : data.subRole;
   if (data.role === 'ADMIN') effectiveSubRole = 'OWNER';
@@ -366,8 +378,8 @@ router.get('/address/pincode/:pin', authenticate, asyncHandler(async (req, res) 
   res.json({ success: true, data });
 }));
 
-// Create Learner with full RTO profile details (from CreateLearnerPage)
-router.post('/learners', authenticate, requireRoles('ADMIN', 'EMPLOYEE'), asyncHandler(async (req, res) => {
+// Create Learner with full RTO profile details (ADMIN, STAFF, HR only)
+router.post('/learners', authenticate, requireSubRoles('STAFF', 'HR'), asyncHandler(async (req, res) => {
   const optionalText = z.string().trim().optional().nullable().transform((v) => (v ? v : null));
   const schema = z.object({
     firstName: z.string().trim().min(1, 'First name is required'),
@@ -396,6 +408,10 @@ router.post('/learners', authenticate, requireRoles('ADMIN', 'EMPLOYEE'), asyncH
   });
 
   const data = schema.parse(req.body);
+  // Only an ADMIN can create another ADMIN account
+  if (data.role === 'ADMIN' && req.user.role !== 'ADMIN') {
+    throw new ApiError(403, 'Only an Admin can create another Admin account.');
+  }
   const dobDate = new Date(data.dob);
   if (Number.isNaN(dobDate.getTime()) || dobDate > new Date()) {
     throw new ApiError(400, 'Please enter a valid Date of Birth.');

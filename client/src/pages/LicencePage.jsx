@@ -94,7 +94,7 @@ export default function LicencePage() {
                   <td><StatusBadge status={r.stage} /></td>
                   <td>{r.rtoTestDate ? `${formatDate(r.rtoTestDate)} (#${r.attemptNo})` : 'Not Booked'}</td>
                   <td>
-                    {user?.role !== 'USER' && (
+                    {(user?.role === 'ADMIN' || user?.subRole === 'STAFF') && (
                       <div style={{ display: 'flex', gap: 4 }}>
                         <button
                           className="btn btn-sm"
