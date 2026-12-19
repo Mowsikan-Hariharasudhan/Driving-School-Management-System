@@ -1,0 +1,12 @@
+{
+  "name": "firstgear-dsms",
+  "version": "1.0.0",
+  "description": "FirstGear Driving School Management System (Team VelocityX - Makeathon 3.0 x Odoo Hackathon)",
+  "scripts": {
+    "db:push": "npm --prefix server run db:push",
+    "db:seed": "npm --prefix server run db:seed",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "test:server": "npm --prefix server test"
+  }
+}
