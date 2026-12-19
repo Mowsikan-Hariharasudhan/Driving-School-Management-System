@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { IndianRupee, Printer } from 'lucide-react';
+import { IndianRupee, Printer, CreditCard } from 'lucide-react';
 import { api, formatDate, formatINR } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
@@ -9,15 +9,22 @@ export default function FinancePage() {
   const { user } = useAuth();
   const [invoices, setInvoices] = useState([]);
   const [payouts, setPayouts] = useState([]);
+  const [razorpayReady, setRazorpayReady] = useState(false);
   const [paying, setPaying] = useState(null);
+  const [onlinePaying, setOnlinePaying] = useState(null);
+  const [onlineAmount, setOnlineAmount] = useState('');
   const [viewing, setViewing] = useState(null);
   const [payForm, setPayForm] = useState({ amount: '', method: 'UPI', receiptRef: '', notes: '' });
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
 
   async function load() {
-    const res = await api.get('/finance/invoices');
+    const [res, rzpStatus] = await Promise.all([
+      api.get('/finance/invoices'),
+      api.get('/finance/razorpay/status').catch(() => ({ data: { configured: false } })),
+    ]);
     setInvoices(res.data);
+    setRazorpayReady(Boolean(rzpStatus?.data?.configured));
     if (user?.role !== 'USER') {
       const dash = await api.get('/analytics/dashboard').catch(() => null);
       setPayouts(dash?.data?.instructorPayouts || []);
@@ -25,6 +32,48 @@ export default function FinancePage() {
   }
 
   useEffect(() => { load().catch((e) => setErr(e.message)); }, []);
+
+  async function handleRazorpayPay(e) {
+    e.preventDefault();
+    setErr(''); setMsg('');
+    const amt = Number(onlineAmount);
+    if (!amt || amt <= 0) return setErr('Enter a valid amount to pay.');
+    if (!window.Razorpay) return setErr('Razorpay Checkout script failed to load. Check internet connection.');
+    try {
+      const orderRes = await api.post(`/finance/invoices/${onlinePaying.id}/razorpay/order`, { amount: amt });
+      const o = orderRes.data;
+      const invoiceId = onlinePaying.id;
+      setOnlinePaying(null);
+
+      const rzp = new window.Razorpay({
+        key: o.keyId,
+        amount: o.amountPaise,
+        currency: o.currency,
+        name: 'FirstGear Driving School',
+        description: `Payment for ${o.invoiceNo}`,
+        order_id: o.orderId,
+        prefill: { name: o.learnerName, email: o.learnerEmail, contact: o.learnerPhone },
+        theme: { color: '#624461' },
+        handler: async (response) => {
+          try {
+            const verifyRes = await api.post(`/finance/invoices/${invoiceId}/razorpay/verify`, {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              amount: amt,
+            });
+            setMsg(`Razorpay payment verified! Remaining balance: ${formatINR(verifyRes.data.outstandingBalance)}`);
+            load();
+          } catch (ve) {
+            setErr(ve.message);
+          }
+        },
+      });
+      rzp.open();
+    } catch (e2) {
+      setErr(e2.message);
+    }
+  }
 
   async function handlePay(e) {
     e.preventDefault();
@@ -41,6 +90,9 @@ export default function FinancePage() {
     <div>
       <div className="control-bar">
         <div className="page-title-row"><h1 className="page-title">Finance, GST Billing & Payments</h1></div>
+        <span className={razorpayReady ? 'badge badge-green' : 'badge badge-amber'}>
+          {razorpayReady ? 'Razorpay Test Gateway Ready' : 'Add RAZORPAY keys in server/.env'}
+        </span>
       </div>
 
       {err && <div className="alert alert-error">{err}</div>}
@@ -81,10 +133,22 @@ export default function FinancePage() {
                   </td>
                   <td><StatusBadge status={inv.status} /></td>
                   <td>
-                    <div style={{ display: 'flex', gap: 4 }}>
+                    <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                       <button className="btn btn-sm" onClick={() => setViewing(inv)} title="View / Print GST Invoice">
                         <Printer size={12} /> Invoice
                       </button>
+                      {inv.status !== 'PAID' && (
+                        <button
+                          className="btn btn-primary btn-sm"
+                          onClick={() => {
+                            setOnlinePaying(inv);
+                            setOnlineAmount(String(inv.outstandingBalance));
+                          }}
+                          title="Pay Online via Razorpay"
+                        >
+                          <CreditCard size={12} /> Pay Online
+                        </button>
+                      )}
                       {(user?.role === 'ADMIN' || user?.subRole === 'STAFF') && inv.status !== 'PAID' && (
                         <button
                           className="btn btn-success btn-sm"
@@ -98,7 +162,7 @@ export default function FinancePage() {
                             });
                           }}
                         >
-                          <IndianRupee size={12} /> Pay
+                          <IndianRupee size={12} /> Record
                         </button>
                       )}
                     </div>
@@ -145,6 +209,32 @@ export default function FinancePage() {
           )}
         </div>
       )}
+
+      <Modal open={Boolean(onlinePaying)} title={`Pay Online (Razorpay) — ${onlinePaying?.invoiceNo}`} onClose={() => setOnlinePaying(null)}>
+        <form onSubmit={handleRazorpayPay} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <p style={{ fontSize: 12.5, color: '#4b5563' }}>
+            Outstanding balance: <strong>{formatINR(onlinePaying?.outstandingBalance)}</strong>. Enter full or partial amount to pay securely via Razorpay.
+          </p>
+          <div className="field">
+            <label>Amount to Pay (₹)</label>
+            <input
+              type="number"
+              step="0.01"
+              min="1"
+              max={onlinePaying?.outstandingBalance || undefined}
+              required
+              value={onlineAmount}
+              onChange={(e) => setOnlineAmount(e.target.value)}
+            />
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <button type="button" className="btn" onClick={() => setOnlinePaying(null)}>Cancel</button>
+            <button type="submit" className="btn btn-primary">
+              <CreditCard size={13} /> Continue to Razorpay
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       <Modal open={Boolean(paying)} title={`Record Payment — ${paying?.invoiceNo}`} onClose={() => setPaying(null)}>
         <form onSubmit={handlePay} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
