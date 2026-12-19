@@ -189,6 +189,7 @@ router.get('/instructors', authenticate, asyncHandler(async (req, res) => {
   const instructors = await prisma.instructorProfile.findMany({
     include: {
       user: { select: { id: true, name: true, email: true, phone: true } },
+      assignedVehicle: true,
       _count: { select: { lessons: true, leaveRequests: true } },
     },
     orderBy: { employeeCode: 'asc' },

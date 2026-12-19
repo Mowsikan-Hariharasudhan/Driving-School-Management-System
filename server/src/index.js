@@ -13,6 +13,9 @@ const fleetRoutes = require('./routes/fleetRoutes');
 const financeRoutes = require('./routes/financeRoutes');
 const routeRoutes = require('./routes/routeRoutes');
 const integrationRoutes = require('./routes/integrationRoutes');
+const gpsRoutes = require('./routes/gpsRoutes');
+const vehicleAllotmentRoutes = require('./routes/vehicleAllotmentRoutes');
+const inspectionRoutes = require('./routes/inspectionRoutes');
 
 const app = express();
 
@@ -35,6 +38,9 @@ app.use('/api/fleet', fleetRoutes);
 app.use('/api/finance', financeRoutes);
 app.use('/api/routes', routeRoutes);
 app.use('/api/operations', integrationRoutes);
+app.use('/api/gps', gpsRoutes);
+app.use('/api/vehicle-allotments', vehicleAllotmentRoutes);
+app.use('/api/inspections', inspectionRoutes);
 
 // 404 fallback
 app.use((_req, res) => {

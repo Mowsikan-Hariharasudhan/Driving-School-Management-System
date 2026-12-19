@@ -34,6 +34,8 @@ const ALL_NAV = [
   { to: '/training', label: 'Training', icon: GraduationCap, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
   { to: '/licences', label: 'Licence & RTO', icon: FileBadge2, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
   { to: '/fleet', label: 'Fleet', icon: CarFront, roles: ['ADMIN', 'EMPLOYEE'] },
+  { to: '/vehicle-allotment', label: 'Vehicle Allotment', icon: CarFront, roles: ['ADMIN', 'EMPLOYEE'], subRoles: ['OWNER', 'STAFF', 'HR'] },
+  { to: '/instructor/vehicle-inspection', label: 'Vehicle Inspection', icon: CarFront, roles: ['EMPLOYEE'], subRoles: ['INSTRUCTOR'] },
   { to: '/leaves', label: 'Leaves', icon: CalendarOff, roles: ['ADMIN', 'EMPLOYEE'] },
   { to: '/finance', label: 'Finance', icon: Wallet, roles: ['ADMIN', 'EMPLOYEE', 'USER'], subRoles: ['OWNER', 'STAFF', 'HR', 'LEARNER', 'PARENT'] },
   { to: '/config', label: 'Configuration', icon: Settings, roles: ['ADMIN'] },

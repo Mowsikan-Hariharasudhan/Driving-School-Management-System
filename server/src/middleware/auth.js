@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const prisma = require('../config/prisma');
 const { ApiError } = require('./errorHandler');
+const { hasPermission } = require('../config/permissions');
 
 /**
  * Verifies JWT bearer token and attaches fresh user profile (including

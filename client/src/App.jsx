@@ -13,6 +13,8 @@ import RoutesPage from './pages/RoutesPage';
 import TrainingPage from './pages/TrainingPage';
 import LicencePage from './pages/LicencePage';
 import FleetPage from './pages/FleetPage';
+import VehicleAllotmentPage from './pages/VehicleAllotmentPage';
+import VehicleInspectionPage from './pages/VehicleInspectionPage';
 import LeavesPage from './pages/LeavesPage';
 import FinancePage from './pages/FinancePage';
 import ConfigPage from './pages/ConfigPage';
@@ -41,6 +43,8 @@ export default function App() {
           <Route path="/training" element={<Protected><TrainingPage /></Protected>} />
           <Route path="/licences" element={<Protected><LicencePage /></Protected>} />
           <Route path="/fleet" element={<Protected><FleetPage /></Protected>} />
+          <Route path="/vehicle-allotment" element={<Protected><VehicleAllotmentPage /></Protected>} />
+          <Route path="/instructor/vehicle-inspection" element={<Protected><VehicleInspectionPage /></Protected>} />
           <Route path="/leaves" element={<Protected><LeavesPage /></Protected>} />
           <Route path="/finance" element={<Protected><FinancePage /></Protected>} />
           <Route path="/config" element={<Protected><ConfigPage /></Protected>} />

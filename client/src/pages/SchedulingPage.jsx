@@ -17,6 +17,7 @@ import { api, formatDateTime } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
+import BookingWizardModal from '../components/BookingWizardModal';
 
 const OPERATING_HOURS = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 
@@ -148,7 +149,7 @@ export default function SchedulingPage() {
   }
 
   async function handleBook(e) {
-    e.preventDefault();
+    if (e?.preventDefault) e.preventDefault();
     setErr('');
     setMsg('');
     if (!bookForm.instructorId) return setErr('Please pick an available instructor chip.');
@@ -528,160 +529,7 @@ export default function SchedulingPage() {
         </div>
       )}
 
-      {/* UPGRADED VISUAL BOOKING MODAL */}
-      <Modal open={showBook} title="Book Lesson — Visual Slot Picker" onClose={() => setShowBook(false)}>
-        <form onSubmit={handleBook} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div className="form-grid">
-            <div className="field">
-              <label>Learner</label>
-              <select required value={bookForm.learnerId} onChange={(e) => setBookForm({ ...bookForm, learnerId: e.target.value })}>
-                <option value="">Select learner...</option>
-                {learners.map((l) => (
-                  <option key={l.id} value={l.id}>{l.user.name} ({l.learnerCode})</option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label>Date</label>
-              <input
-                type="date"
-                required
-                value={bookForm.date}
-                onChange={(e) => setBookForm({ ...bookForm, date: e.target.value, instructorId: '', vehicleId: '' })}
-              />
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: '#4b5563' }}>Vehicle Type:</span>
-            {['CAR', 'SCOOTER'].map((vt) => (
-              <button
-                key={vt}
-                type="button"
-                className={`btn btn-sm${bookForm.vehicleType === vt ? ' btn-primary' : ''}`}
-                onClick={() => setBookForm({ ...bookForm, vehicleType: vt, vehicleId: '', instructorId: '' })}
-              >
-                {vt === 'CAR' ? 'Car (45 min)' : 'Scooter (30 min)'}
-              </button>
-            ))}
-            <label style={{ fontSize: 12, marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 5 }}>
-              <input
-                type="checkbox"
-                checked={bookForm.pickupRequested}
-                onChange={(e) => setBookForm({ ...bookForm, pickupRequested: e.target.checked })}
-              />
-              Home Pickup
-            </label>
-          </div>
-
-          {/* Time Slot Pills (6 AM – 7 PM) */}
-          <div>
-            <div style={{ fontSize: 12, fontWeight: 600, color: '#4b5563', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
-              <Clock size={13} /> Select Time Slot
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {OPERATING_HOURS.map((h) => (
-                <button
-                  key={h}
-                  type="button"
-                  onClick={() => setBookForm({ ...bookForm, hour: h, instructorId: '', vehicleId: '' })}
-                  className={`btn btn-sm${bookForm.hour === h ? ' btn-primary' : ''}`}
-                  style={{ fontSize: 11.5, padding: '4px 8px' }}
-                >
-                  {formatHourLabel(h)}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Live Instructor Availability Chips */}
-          <div>
-            <div style={{ fontSize: 12, fontWeight: 600, color: '#4b5563', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
-              <UserCheck size={13} /> Choose Available Instructor {availLoading && <small style={{ color: '#9ca3af' }}>(checking...)</small>}
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {(availability?.instructors || []).map((ins) => {
-                const selected = bookForm.instructorId === ins.id;
-                return (
-                  <button
-                    key={ins.id}
-                    type="button"
-                    disabled={!ins.available}
-                    onClick={() => setBookForm({ ...bookForm, instructorId: ins.id })}
-                    className="btn btn-sm"
-                    style={{
-                      opacity: ins.available ? 1 : 0.45,
-                      cursor: ins.available ? 'pointer' : 'not-allowed',
-                      borderColor: selected ? '#624461' : ins.available ? '#bce5cf' : '#e5e7eb',
-                      background: selected ? '#624461' : ins.available ? '#e8f7ef' : '#f3f4f6',
-                      color: selected ? '#fff' : ins.available ? '#166534' : '#6b7280',
-                    }}
-                  >
-                    {ins.name} <small style={{ opacity: 0.85 }}>({ins.reason})</small>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Live Vehicle Availability Chips */}
-          <div>
-            <div style={{ fontSize: 12, fontWeight: 600, color: '#4b5563', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
-              <CarFront size={13} /> Choose Available Vehicle
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {(availability?.vehicles || []).map((v) => {
-                const selected = bookForm.vehicleId === v.id;
-                return (
-                  <button
-                    key={v.id}
-                    type="button"
-                    disabled={!v.available}
-                    onClick={() => setBookForm({ ...bookForm, vehicleId: v.id })}
-                    className="btn btn-sm"
-                    style={{
-                      opacity: v.available ? 1 : 0.45,
-                      cursor: v.available ? 'pointer' : 'not-allowed',
-                      borderColor: selected ? '#624461' : v.available ? '#bce5cf' : '#f7c7c7',
-                      background: selected ? '#624461' : v.available ? '#e8f7ef' : '#fef2f2',
-                      color: selected ? '#fff' : v.available ? '#166534' : '#991b1b',
-                    }}
-                  >
-                    {v.vehicleCode} · {v.name} <small>({v.reason})</small>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="form-grid">
-            <div className="field">
-              <label>Training Route (Optional)</label>
-              <select value={bookForm.routeId} onChange={(e) => setBookForm({ ...bookForm, routeId: e.target.value })}>
-                <option value="">No specific route</option>
-                {routes.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.routeCode} · {r.name} ({r.estimatedDistanceM ? `${(r.estimatedDistanceM / 1000).toFixed(1)} km` : 'custom'})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label>Office Instructions (Optional)</label>
-              <input
-                placeholder="e.g., Focus on hill-start clutch control"
-                value={bookForm.instructions}
-                onChange={(e) => setBookForm({ ...bookForm, instructions: e.target.value })}
-              />
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, paddingTop: 6, borderTop: '1px solid #f0f1f4' }}>
-            <button type="button" className="btn" onClick={() => setShowBook(false)}>Cancel</button>
-            <button type="submit" className="btn btn-primary">Confirm Booking</button>
-          </div>
-        </form>
-      </Modal>
+      <BookingWizardModal open={showBook} onClose={() => setShowBook(false)} bookForm={bookForm} setBookForm={setBookForm} learners={learners} routes={routes} availability={availability} onSubmit={handleBook} submitting={false} err={err} setErr={setErr} />
 
       {/* Complete Lesson + Skill Feedback Modal */}
       <Modal open={Boolean(completing)} title={`Complete Lesson — ${completing?.lessonCode}`} onClose={() => setCompleting(null)}>
