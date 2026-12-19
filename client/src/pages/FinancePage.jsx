@@ -8,6 +8,7 @@ import Modal from '../components/Modal';
 export default function FinancePage() {
   const { user } = useAuth();
   const [invoices, setInvoices] = useState([]);
+  const [payouts, setPayouts] = useState([]);
   const [paying, setPaying] = useState(null);
   const [viewing, setViewing] = useState(null);
   const [payForm, setPayForm] = useState({ amount: '', method: 'UPI', receiptRef: '', notes: '' });
@@ -17,6 +18,10 @@ export default function FinancePage() {
   async function load() {
     const res = await api.get('/finance/invoices');
     setInvoices(res.data);
+    if (user?.role !== 'USER') {
+      const dash = await api.get('/analytics/dashboard').catch(() => null);
+      setPayouts(dash?.data?.instructorPayouts || []);
+    }
   }
 
   useEffect(() => { load().catch((e) => setErr(e.message)); }, []);
@@ -104,6 +109,42 @@ export default function FinancePage() {
           </table>
         </div>
       </div>
+
+      {/* Instructor Payroll by Hours Taught (Owner / Staff / HR) */}
+      {user?.role !== 'USER' && (
+        <div className="card" style={{ marginTop: 14 }}>
+          <div className="card-header">
+            <h2 className="card-title">Instructor Payouts (This Month · Hours Taught)</h2>
+            <span className="badge badge-purple">
+              Total {formatINR(payouts.reduce((s, p) => s + Number(p.pay || 0), 0))}
+            </span>
+          </div>
+          {payouts.length === 0 ? (
+            <div style={{ color: '#7c8594', fontSize: 12.5 }}>No completed lessons recorded this month yet.</div>
+          ) : (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Instructor</th>
+                    <th>Hours Taught</th>
+                    <th>Computed Payout</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {payouts.map((p) => (
+                    <tr key={p.name}>
+                      <td><strong>{p.name}</strong></td>
+                      <td>{Number(p.hours).toFixed(2)} hrs</td>
+                      <td><strong style={{ color: '#1d7e4e' }}>{formatINR(p.pay)}</strong></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
 
       <Modal open={Boolean(paying)} title={`Record Payment — ${paying?.invoiceNo}`} onClose={() => setPaying(null)}>
         <form onSubmit={handlePay} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

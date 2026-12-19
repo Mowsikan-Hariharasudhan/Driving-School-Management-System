@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
+import { Plus, CheckCircle, XCircle, RefreshCw, BellRing } from 'lucide-react';
 import { api, formatDateTime } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
@@ -98,6 +98,17 @@ export default function SchedulingPage() {
     } catch (e2) { setErr(e2.message); }
   }
 
+  async function handleSendReminders() {
+    setErr(''); setMsg('');
+    try {
+      const res = await api.post('/lessons/send-reminders', {});
+      setMsg(res.data.sentCount > 0
+        ? `Sent ${res.data.sentCount} day-before reminder(s): ${res.data.lessonCodes.join(', ')}`
+        : res.data.message);
+      load();
+    } catch (e2) { setErr(e2.message); }
+  }
+
   async function handleReschedule(e) {
     e.preventDefault();
     setErr(''); setMsg('');
@@ -114,6 +125,11 @@ export default function SchedulingPage() {
       <div className="control-bar">
         <div className="page-title-row"><h1 className="page-title">Scheduling & Lessons</h1></div>
         <div className="control-actions">
+          {user?.role !== 'USER' && (
+            <button className="btn" onClick={handleSendReminders}>
+              <BellRing size={14} /> Send Reminders
+            </button>
+          )}
           <button className="btn btn-primary" onClick={() => { setShowBook(true); setAvailability(null); }}>
             <Plus size={14} /> Book Lesson
           </button>

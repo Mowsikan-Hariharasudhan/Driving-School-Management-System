@@ -8,6 +8,7 @@ export default function EnquiriesPage() {
   const [enquiries, setEnquiries] = useState([]);
   const [courses, setCourses] = useState([]);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   const [showCreate, setShowCreate] = useState(false);
@@ -54,9 +55,18 @@ export default function EnquiriesPage() {
     } catch (e2) { setErr(e2.message); }
   }
 
-  const filtered = enquiries.filter(
-    (q) => !search || q.name.toLowerCase().includes(search.toLowerCase()) || q.phone.includes(search) || q.referenceNo.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = enquiries.filter((q) => {
+    const matchesStatus = statusFilter === 'ALL' || q.status === statusFilter;
+    const matchesSearch = !search || q.name.toLowerCase().includes(search.toLowerCase()) || q.phone.includes(search) || q.referenceNo.toLowerCase().includes(search.toLowerCase());
+    return matchesStatus && matchesSearch;
+  });
+
+  const statusCounts = {
+    ALL: enquiries.length,
+    NEW: enquiries.filter((q) => q.status === 'NEW').length,
+    TRIAL_SCHEDULED: enquiries.filter((q) => q.status === 'TRIAL_SCHEDULED').length,
+    CONVERTED: enquiries.filter((q) => q.status === 'CONVERTED').length,
+  };
 
   return (
     <div>
@@ -69,6 +79,25 @@ export default function EnquiriesPage() {
           </div>
           <button className="btn btn-primary" onClick={() => setShowCreate(true)}><Plus size={14} /> New Enquiry</button>
         </div>
+      </div>
+
+      {/* Live Pipeline Status Tabs */}
+      <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
+        {[
+          { key: 'ALL', label: 'All Enquiries' },
+          { key: 'NEW', label: 'New' },
+          { key: 'TRIAL_SCHEDULED', label: 'Trial Scheduled' },
+          { key: 'CONVERTED', label: 'Converted' },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            className={`btn btn-sm${statusFilter === tab.key ? ' btn-primary' : ''}`}
+            onClick={() => setStatusFilter(tab.key)}
+          >
+            {tab.label} ({statusCounts[tab.key]})
+          </button>
+        ))}
       </div>
 
       {err && <div className="alert alert-error">{err}</div>}

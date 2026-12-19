@@ -80,6 +80,51 @@ router.post('/:id/cancel', authenticate, asyncHandler(async (req, res) => {
   res.json({ success: true, data: result });
 }));
 
+// Send day-before reminders for upcoming SCHEDULED lessons (idempotent via reminderSent flag)
+router.post('/send-reminders', authenticate, requireSubRoles('STAFF', 'HR'), asyncHandler(async (_req, res) => {
+  const now = new Date();
+  const next48h = new Date(now.getTime() + 48 * 60 * 60 * 1000);
+
+  const upcoming = await prisma.lesson.findMany({
+    where: {
+      status: 'SCHEDULED',
+      reminderSent: false,
+      startTime: { gte: now, lte: next48h },
+    },
+    include: {
+      learner: { include: { user: { select: { id: true, name: true } } } },
+      instructor: { include: { user: { select: { name: true } } } },
+      vehicle: { select: { vehicleCode: true, name: true } },
+    },
+  });
+
+  if (upcoming.length === 0) {
+    return res.json({ success: true, data: { sentCount: 0, message: 'No pending reminders for the next 48 hours.' } });
+  }
+
+  await prisma.$transaction([
+    ...upcoming.map((ls) =>
+      prisma.notification.create({
+        data: {
+          userId: ls.learner.user.id,
+          channel: 'WHATSAPP_SIMULATED',
+          title: `Reminder: ${ls.lessonCode}`,
+          message: `Hi ${ls.learner.user.name}, reminder for your ${ls.durationMin}-min lesson on ${new Date(ls.startTime).toLocaleString('en-IN')} with ${ls.instructor.user.name} (${ls.vehicle.vehicleCode}).`,
+        },
+      })
+    ),
+    prisma.lesson.updateMany({
+      where: { id: { in: upcoming.map((ls) => ls.id) } },
+      data: { reminderSent: true },
+    }),
+  ]);
+
+  res.json({
+    success: true,
+    data: { sentCount: upcoming.length, lessonCodes: upcoming.map((ls) => ls.lessonCode) },
+  });
+}));
+
 // Reschedule lesson (preserves original record)
 router.post('/:id/reschedule', authenticate, requireSubRoles('STAFF', 'HR', 'INSTRUCTOR'), asyncHandler(async (req, res) => {
   const schema = z.object({
