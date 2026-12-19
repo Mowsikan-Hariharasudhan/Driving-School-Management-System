@@ -8,25 +8,22 @@ datasource db {
 }
 
 // ============================================================
-// 3 TOP-LEVEL USER CATEGORIES (Per Jury Clarification)
-//   ADMIN    -> OWNER
-//   EMPLOYEE -> INSTRUCTOR | STAFF | HR
-//   USER     -> LEARNER | PARENT
+// USER CATEGORIES
+//   ADMIN
+//   EMPLOYEE -> HR | OFFICE | INSTRUCTOR
+//   LEARNER
 // ============================================================
 
 enum UserRole {
   ADMIN
   EMPLOYEE
-  USER
+  LEARNER
 }
 
 enum UserSubRole {
-  OWNER
-  INSTRUCTOR
-  STAFF
   HR
-  LEARNER
-  PARENT
+  OFFICE
+  INSTRUCTOR
 }
 
 enum VehicleType {
@@ -111,14 +108,13 @@ model User {
   phone        String      @unique
   passwordHash String
   role         UserRole
-  subRole      UserSubRole
-  isActive     Boolean     @default(true)
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
+  subRole      UserSubRole?
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 
   learnerProfile    LearnerProfile?
   instructorProfile InstructorProfile?
-  linkedLearners    LearnerProfile[]   @relation("ParentToLearners")
   reviewedLeaves    LeaveRequest[]     @relation("LeaveReviewer")
   notifications     Notification[]
 
@@ -192,25 +188,34 @@ model Enquiry {
 }
 
 model LearnerProfile {
-  id                     String   @id @default(cuid())
-  userId                 String   @unique
-  learnerCode            String   @unique
-  parentUserId           String?
-  pickupAddress          String?
-  prefersWomanInstructor Boolean  @default(false)
-  idProofRef             String?
-  addressProofRef        String?
-  photoRef               String?
-  documentsVerified      Boolean  @default(false)
-  enrollmentSigned       Boolean  @default(false)
-  signedAt               DateTime?
-  hasExistingLicence     Boolean  @default(false)
-  testReadinessScore     Int      @default(0)
-  createdAt              DateTime @default(now())
-  updatedAt              DateTime @updatedAt
+  id                          String   @id @default(cuid())
+  userId                      String   @unique
+  learnerCode                 String   @unique
+  firstName                   String
+  middleName                  String?
+  lastName                    String
+  dob                         DateTime
+  age                         Int
+  guardianName                String
+  mobileNumber                String
+  classOfVehicles             String[] @default([])
+  aadharNumber                String   @unique
+  gender                      String
+  educationalQualification    String
+  bloodGroup                  String
+  houseDoorFlatNo             String
+  streetLocalityPoliceStation String
+  locationLandmark            String?
+  villageTown                 String
+  subDistTalukMandal          String
+  district                    String
+  state                       String
+  pinCode                     String
+  testReadinessScore          Int      @default(0)
+  createdAt                   DateTime @default(now())
+  updatedAt                   DateTime @updatedAt
 
   user           User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  parentUser     User?                 @relation("ParentToLearners", fields: [parentUserId], references: [id])
   enquiry        Enquiry?
   enrollments    Enrollment[]
   lessons        Lesson[]
@@ -218,8 +223,6 @@ model LearnerProfile {
   practiceTests  PracticeTestAttempt[]
   licenceRecords LicenceRecord[]
   invoices       Invoice[]
-
-  @@index([parentUserId])
 }
 
 model Enrollment {
