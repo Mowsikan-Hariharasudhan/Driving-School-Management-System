@@ -85,9 +85,7 @@ export default function RoutesPage() {
           <h1 className="page-title">Training Routes &amp; Ola Maps</h1>
         </div>
         <div className="control-actions">
-          <span className={configured ? 'badge badge-green' : 'badge badge-amber'}>
-            {configured ? 'Ola Maps API Connected' : 'OLA_MAPS_API_KEY not set in server/.env'}
-          </span>
+          
           <button className="btn btn-primary" onClick={() => setShowCreate(true)}>
             <Plus size={14} /> New Route
           </button>

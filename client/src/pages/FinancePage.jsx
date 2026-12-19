@@ -90,9 +90,7 @@ export default function FinancePage() {
     <div>
       <div className="control-bar">
         <div className="page-title-row"><h1 className="page-title">Finance, GST Billing & Payments</h1></div>
-        <span className={razorpayReady ? 'badge badge-green' : 'badge badge-amber'}>
-          {razorpayReady ? 'Razorpay Test Gateway Ready' : 'Add RAZORPAY keys in server/.env'}
-        </span>
+        
       </div>
 
       {err && <div className="alert alert-error">{err}</div>}
