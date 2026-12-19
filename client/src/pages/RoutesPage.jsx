@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Map, Plus, Search } from 'lucide-react';
+import { Map, Plus, Search, Eye } from 'lucide-react';
 import { api } from '../services/api';
 import Modal from '../components/Modal';
+import RouteMapPreview from '../components/RouteMapPreview';
 
 export default function RoutesPage() {
   const [routes, setRoutes] = useState([]);
   const [configured, setConfigured] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
+  const [selectedRoute, setSelectedRoute] = useState(null);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -107,12 +109,13 @@ export default function RoutesPage() {
                 <th>Distance</th>
                 <th>Est. Duration</th>
                 <th>Assigned Lessons</th>
+                <th>Preview</th>
               </tr>
             </thead>
             <tbody>
               {routes.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', color: '#7c8594', padding: 24 }}>
+                  <td colSpan={8} style={{ textAlign: 'center', color: '#7c8594', padding: 24 }}>
                     <Map size={20} style={{ verticalAlign: 'middle', marginRight: 6 }} />
                     No training routes saved yet. Add <code>OLA_MAPS_API_KEY</code> in <code>server/.env</code> to generate road-following routes via Ola Maps.
                   </td>
@@ -127,6 +130,11 @@ export default function RoutesPage() {
                     <td>{r.estimatedDistanceM ? `${(r.estimatedDistanceM / 1000).toFixed(1)} km` : '—'}</td>
                     <td>{r.estimatedDurationS ? `${Math.round(r.estimatedDurationS / 60)} min` : '—'}</td>
                     <td>{r._count?.lessons || 0}</td>
+                    <td>
+                      <button className="btn btn-sm" onClick={() => setSelectedRoute(r)} title="Preview Route Map">
+                        <Eye size={13} /> Map
+                      </button>
+                    </td>
                   </tr>
                 ))
               )}
@@ -134,6 +142,12 @@ export default function RoutesPage() {
           </table>
         </div>
       </div>
+
+      {selectedRoute && (
+        <div style={{ marginTop: 14 }}>
+          <RouteMapPreview route={selectedRoute} />
+        </div>
+      )}
 
       <Modal open={showCreate} title="Create Training Route" onClose={() => setShowCreate(false)}>
         <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

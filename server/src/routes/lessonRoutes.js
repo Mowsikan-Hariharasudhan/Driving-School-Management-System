@@ -55,6 +55,8 @@ router.post('/', authenticate, asyncHandler(async (req, res) => {
     startTime: z.string(),
     type: z.enum(['REGULAR', 'TRIAL', 'EXTRA', 'REFRESHER', 'TEST_DAY']).optional(),
     pickupRequested: z.boolean().optional(),
+    routeId: z.string().optional().nullable(),
+    instructions: z.string().optional().nullable(),
   });
   const body = schema.parse(req.body);
 

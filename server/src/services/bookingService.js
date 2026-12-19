@@ -51,6 +51,8 @@ async function createLessonBooking({
   type = 'REGULAR',
   pickupRequested = false,
   rescheduledFromId = null,
+  routeId = null,
+  instructions = null,
 }) {
   const requestedStart = new Date(startTime);
   if (Number.isNaN(requestedStart.getTime())) {
@@ -195,11 +197,14 @@ async function createLessonBooking({
           lessonConsumed: false,
           pickupRequested: Boolean(pickupRequested),
           rescheduledFromId,
+          routeId: routeId || null,
+          instructions: instructions || null,
         },
         include: {
           learner: { include: { user: { select: { name: true, phone: true } } } },
           instructor: { include: { user: { select: { name: true } } } },
           vehicle: true,
+          route: true,
           enrollment: { include: { course: true } },
         },
       });

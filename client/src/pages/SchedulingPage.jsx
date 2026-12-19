@@ -53,6 +53,7 @@ export default function SchedulingPage() {
   const [learners, setLearners] = useState([]);
   const [instructors, setInstructors] = useState([]);
   const [vehicles, setVehicles] = useState([]);
+  const [routes, setRoutes] = useState([]);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
 
@@ -74,6 +75,8 @@ export default function SchedulingPage() {
     type: 'REGULAR',
     pickupRequested: true,
     vehicleType: 'CAR',
+    routeId: '',
+    instructions: '',
   });
 
   const [feedbackForm, setFeedbackForm] = useState({
@@ -89,16 +92,18 @@ export default function SchedulingPage() {
   });
 
   async function load() {
-    const [ls, lr, ins, fl] = await Promise.all([
+    const [ls, lr, ins, fl, rt] = await Promise.all([
       api.get('/lessons'),
       api.get('/learners'),
       api.get('/instructors'),
       api.get('/fleet'),
+      api.get('/routes').catch(() => ({ data: [] })),
     ]);
     setLessons(ls.data);
     setLearners(lr.data);
     setInstructors(ins.data);
     setVehicles(fl.data);
+    setRoutes(rt.data || []);
   }
 
   useEffect(() => {
@@ -159,6 +164,8 @@ export default function SchedulingPage() {
         startTime,
         type: bookForm.type,
         pickupRequested: bookForm.pickupRequested,
+        routeId: bookForm.routeId || null,
+        instructions: bookForm.instructions || null,
       };
       const res = await api.post('/lessons', payload);
       setMsg(`Lesson ${res.data.lessonCode} booked safely (no conflicts)!`);
@@ -644,6 +651,28 @@ export default function SchedulingPage() {
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          <div className="form-grid">
+            <div className="field">
+              <label>Training Route (Optional)</label>
+              <select value={bookForm.routeId} onChange={(e) => setBookForm({ ...bookForm, routeId: e.target.value })}>
+                <option value="">No specific route</option>
+                {routes.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.routeCode} · {r.name} ({r.estimatedDistanceM ? `${(r.estimatedDistanceM / 1000).toFixed(1)} km` : 'custom'})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label>Office Instructions (Optional)</label>
+              <input
+                placeholder="e.g., Focus on hill-start clutch control"
+                value={bookForm.instructions}
+                onChange={(e) => setBookForm({ ...bookForm, instructions: e.target.value })}
+              />
             </div>
           </div>
 
