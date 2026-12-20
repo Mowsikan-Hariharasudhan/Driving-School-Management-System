@@ -34,7 +34,7 @@ export default function CookieBanner() {
   }
 
   return (
-    <div className="cookie-banner" role="region" aria-label="Cookie preferences">
+    <div className="cookie-banner" role="region" aria-label="Cookie preferences" style={{ zIndex: 9999 }}>
       <div className="cookie-head">
         <span className="cookie-icon"><Cookie size={16} /></span>
         <div className="cookie-copy">

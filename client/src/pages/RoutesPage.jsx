@@ -282,9 +282,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -381,9 +382,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -481,9 +483,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -640,9 +643,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -772,9 +776,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -876,9 +881,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -1005,9 +1011,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -1108,9 +1115,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -1218,9 +1226,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -1317,9 +1326,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -1414,9 +1424,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -1524,9 +1535,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -1640,9 +1652,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -1736,9 +1749,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -1833,9 +1847,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -1930,9 +1945,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -2040,9 +2056,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -2139,9 +2156,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -2236,9 +2254,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -2356,9 +2375,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -2470,9 +2490,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -2567,9 +2588,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -2692,9 +2714,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -2788,9 +2811,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -2884,9 +2908,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -3019,9 +3044,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -3115,9 +3141,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -3212,9 +3239,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -3308,9 +3336,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -3430,9 +3459,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -3526,9 +3556,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -3625,9 +3656,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -3724,9 +3756,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -3820,9 +3853,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -3916,9 +3950,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select
@@ -4013,9 +4048,10 @@ export default function RoutesPage() {
       <Modal
         open={Boolean(allocatingRoute)}
         title={`Allocate Route — ${allocatingRoute?.name || ''}`}
-        onClose={() => setAllocatingRoute(null)}
+        onClose={() => { setErr(''); setAllocatingRoute(null); }}
       >
         <form onSubmit={handleAllocateRoute} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {err && <div className="alert-error">{err}</div>}
           <div className="field">
             <label>Instructor</label>
             <select

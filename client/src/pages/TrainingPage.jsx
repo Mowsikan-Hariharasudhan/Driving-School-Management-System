@@ -4,7 +4,6 @@ import { api, formatDateTime } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import ProgressBar from '../components/ProgressBar';
 import Modal from '../components/Modal';
-import { TableSkeleton } from '../components/SkeletonLoader';
 
 const QUIZ_QUESTIONS = [
   { q: 'What does an octagonal red sign indicate?', opts: ['Give Way', 'STOP completely', 'No Parking', 'Hospital Ahead'], ans: 1 },
@@ -26,13 +25,12 @@ export default function TrainingPage() {
   const [skillForm, setSkillForm] = useState({ skillName: 'Steering Control', rating: 3, note: '' });
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     api.get('/learners').then((r) => {
       setLearners(r.data);
       if (r.data[0]) setSelectedLearnerId(r.data[0].id);
-    }).catch((e) => setErr(e.message)).finally(() => setLoading(false));
+    }).catch((e) => setErr(e.message));
   }, []);
 
   async function submitQuiz() {
@@ -65,8 +63,6 @@ export default function TrainingPage() {
       setLearners(refreshed.data);
     } catch (e2) { setErr(e2.message); }
   }
-
-  if (loading && !err) return <TableSkeleton rows={5} cols={4} titleWidth={260} />;
 
   return (
     <div>
@@ -212,7 +208,30 @@ export default function TrainingPage() {
             </div>
             <div className="field">
               <label>Rating (1 = Needs Work, 5 = Mastered)</label>
-              <input type="number" min="1" max="5" required value={skillForm.rating} onChange={(e) => setSkillForm({ ...skillForm, rating: e.target.value })} />
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center', padding: '4px 0' }}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() => setSkillForm({ ...skillForm, rating: star })}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontSize: 22,
+                      lineHeight: 1,
+                      padding: 0,
+                      color: star <= Number(skillForm.rating) ? '#f59e0b' : '#d1d5db',
+                    }}
+                    aria-label={`Rate ${star} stars`}
+                  >
+                    ★
+                  </button>
+                ))}
+                <span style={{ fontSize: 12, color: '#6b7280', marginLeft: 4 }}>
+                  {skillForm.rating}/5
+                </span>
+              </div>
             </div>
           </div>
           <div className="field">

@@ -3214,6 +3214,10 @@ tr:last-child td {
 }
 
 .voice-fab {
+  position: fixed;
+  bottom: 84px;
+  right: 20px;
+  z-index: 40;
   width: 48px;
   height: 48px;
   display: inline-flex;
