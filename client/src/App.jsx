@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import ErrorBoundary from './components/ErrorBoundary';
-import CookieBanner from './components/CookieBanner';
+import NoticeBanner from './components/NoticeBanner';
 import Layout from './components/Layout';
 import { DashboardSkeleton } from './components/SkeletonLoader';
 import LoginPage from './pages/LoginPage';
@@ -78,7 +78,7 @@ export default function App() {
             <Route path="/config" element={<Protected><ConfigPage /></Protected>} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
-          <CookieBanner />
+
         </BrowserRouter>
       </AuthProvider>
     </ErrorBoundary>

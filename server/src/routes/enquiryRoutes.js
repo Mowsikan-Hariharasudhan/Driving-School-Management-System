@@ -563,4 +563,9 @@ router.post('/:id/convert', authenticate, requireSubRoles('STAFF', 'HR'), asyncH
   });
 }));
 
+router.delete('/:id', authenticate, requireSubRoles('STAFF', 'HR'), asyncHandler(async (req, res) => {
+  await prisma.enquiry.delete({ where: { id: req.params.id } });
+  res.json({ success: true, message: 'Enquiry deleted' });
+}));
+
 module.exports = router;

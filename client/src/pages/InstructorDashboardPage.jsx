@@ -27,6 +27,7 @@ export default function InstructorDashboardPage() {
   const [detail, setDetail] = useState(null);
   const [viewingRoute, setViewingRoute] = useState(null);
   const [qrLessonId, setQrLessonId] = useState(null);
+  const [copiedGps, setCopiedGps] = useState(null);
   const [messages, setMessages] = useState([]);
   const [newMsg, setNewMsg] = useState('');
   const [msgType, setMsgType] = useState('UPDATE');
@@ -162,8 +163,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
         {gpsStatus && <span className="badge badge-green"><MapPin size={12} style={{ marginRight: 4 }} />{gpsStatus}</span>}
@@ -175,8 +208,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
 
@@ -197,8 +262,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
 
@@ -217,8 +314,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
               <div style={{ fontSize: 12, color: '#4b5563' }}>
@@ -231,8 +360,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
               <Modal
@@ -243,12 +404,62 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button className="btn btn-sm" onClick={() => startGpsTracking(activeSession.id)}>
+              <button
+                className="btn btn-sm"
+                onClick={() => {
+                  const copyCoords = (lat, lng) => {
+                    const text = `${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`;
+                    navigator.clipboard?.writeText(text).catch(() => {});
+                    setCopiedGps({ lat: Number(lat).toFixed(6), lng: Number(lng).toFixed(6) });
+                  };
+                  const m = gpsStatus.match(/\(([-\d.]+),\s*([-\d.]+)/);
+                  if (m) {
+                    copyCoords(m[1], m[2]);
+                  } else if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                      (pos) => copyCoords(pos.coords.latitude, pos.coords.longitude),
+                      () => setErr('Unable to get current GPS coordinates.')
+                    );
+                  }
+                }}
+              >
                 <MapPin size={13} /> Share Live GPS
               </button>
               <button className="btn btn-primary btn-sm" onClick={() => handleComplete(activeSession.id)}>
@@ -262,8 +473,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
             <Modal
@@ -274,8 +517,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
           <Modal
@@ -286,8 +561,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
       )}
@@ -303,8 +610,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
         <div className="table-wrap">
@@ -351,8 +690,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
                     ) : (
@@ -401,8 +772,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
                   </td>
@@ -418,8 +821,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
         <Modal
@@ -430,8 +865,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
 
@@ -451,8 +918,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
 
@@ -472,8 +971,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
                     <div style={{ fontSize: 12.5, marginTop: 2 }}>{m.body}</div>
@@ -485,8 +1016,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
                 ))
@@ -499,8 +1062,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
 
@@ -528,8 +1123,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
         )}
@@ -555,8 +1182,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
           <div className="field">
@@ -570,8 +1229,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
@@ -585,8 +1276,40 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
+      </Modal>
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
         </form>
@@ -599,7 +1322,23 @@ export default function InstructorDashboardPage() {
         {viewingRoute && (
           <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
             <OlaMapView route={viewingRoute} height={440} />
+            <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
         )}
       </Modal>
       <LessonQrModal
@@ -608,6 +1347,22 @@ export default function InstructorDashboardPage() {
         onClose={() => setQrLessonId(null)}
         onVerified={() => load().catch(() => {})}
       />
+      <Modal
+        open={Boolean(copiedGps)}
+        title="Live GPS Coordinates Copied"
+        onClose={() => setCopiedGps(null)}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#F3EDF2', color: '#5B3A52', fontWeight: 600 }}>
+            Copied to clipboard: {copiedGps?.lat}, {copiedGps?.lng}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" style={{ background: '#714B67', borderColor: '#714B67' }} onClick={() => setCopiedGps(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

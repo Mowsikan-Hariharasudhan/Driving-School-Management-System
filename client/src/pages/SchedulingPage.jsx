@@ -566,7 +566,30 @@ export default function SchedulingPage() {
             </div>
             <div className="field">
               <label>Rating (1–5)</label>
-              <input type="number" min="1" max="5" value={feedbackForm.rating} onChange={(e) => setFeedbackForm({ ...feedbackForm, rating: e.target.value })} />
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center', padding: '4px 0' }}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() => setFeedbackForm({ ...feedbackForm, rating: star })}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontSize: 22,
+                      lineHeight: 1,
+                      padding: 0,
+                      color: star <= Number(feedbackForm.rating) ? '#f59e0b' : '#d1d5db',
+                    }}
+                    aria-label={`Rate ${star} stars`}
+                  >
+                    ★
+                  </button>
+                ))}
+                <span style={{ fontSize: 12, color: '#6b7280', marginLeft: 4 }}>
+                  {feedbackForm.rating}/5
+                </span>
+              </div>
             </div>
           </div>
           <div className="field">
