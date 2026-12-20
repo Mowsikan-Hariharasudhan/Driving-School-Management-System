@@ -9,7 +9,7 @@ const { getConfig } = require('../services/bookingService');
 
 // Dashboard analytics (Admin / Employee)
 router.get('/analytics/dashboard', authenticate, requireRoles('ADMIN', 'EMPLOYEE'), asyncHandler(async (req, res) => {
-  const data = await getDashboardAnalytics();
+  const data = await getDashboardAnalytics(req.query.period);
   res.json({ success: true, data });
 }));
 
@@ -38,7 +38,7 @@ router.put('/courses/:id', authenticate, requireRoles('ADMIN'), asyncHandler(asy
 }));
 
 // System configuration (Admin updates commercial rules like GST%, govt fee, extra lesson fee)
-router.get('/config', authenticate, asyncHandler(async (req, res) => {
+router.get('/config', authenticate, requireRoles('ADMIN'), asyncHandler(async (req, res) => {
   const config = await getConfig();
   res.json({ success: true, data: config });
 }));

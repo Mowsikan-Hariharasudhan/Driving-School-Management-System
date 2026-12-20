@@ -121,6 +121,7 @@ model User {
   linkedLearners    LearnerProfile[]   @relation("ParentToLearners")
   reviewedLeaves    LeaveRequest[]     @relation("LeaveReviewer")
   notifications     Notification[]
+  aiConversations   AiConversation[]
 
   @@index([role, subRole])
 }
@@ -605,4 +606,30 @@ model Notification {
   user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead])
+}
+
+model AiConversation {
+  id        String      @id @default(cuid())
+  userId    String
+  title     String      @default("New Chat")
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages AiMessage[]
+
+  @@index([userId, updatedAt])
+}
+
+model AiMessage {
+  id             String   @id @default(cuid())
+  conversationId String
+  role           String   // user | assistant
+  content        String
+  model          String?
+  createdAt      DateTime @default(now())
+
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
 }

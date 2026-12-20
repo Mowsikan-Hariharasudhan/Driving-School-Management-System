@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Users, UserPlus, Search, RotateCcw } from 'lucide-react';
 import { api } from '../services/api';
+import { TableSkeleton } from '../components/SkeletonLoader';
 
 const INITIAL_FORM = {
   name: '',
@@ -27,6 +28,7 @@ export default function UsersPage() {
   const [roleFilter, setRoleFilter] = useState('ALL');
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
@@ -36,6 +38,8 @@ export default function UsersPage() {
       setUsers(res.data || []);
     } catch (err) {
       setError(err.message || 'Failed to load users.');
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -115,6 +119,8 @@ export default function UsersPage() {
   });
 
   const isInstructor = form.role === 'EMPLOYEE' && form.subRole === 'INSTRUCTOR';
+
+  if (loading && !error) return <TableSkeleton rows={6} cols={5} titleWidth={270} />;
 
   return (
     <div style={{ maxWidth: 980, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>

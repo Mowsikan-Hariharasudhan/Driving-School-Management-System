@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Save } from 'lucide-react';
 import { api, formatINR } from '../services/api';
+import { TableSkeleton } from '../components/SkeletonLoader';
 
 export default function ConfigPage() {
   const [config, setConfig] = useState(null);
@@ -33,7 +34,8 @@ export default function ConfigPage() {
     } catch (e2) { setErr(e2.message); }
   }
 
-  if (!config) return <div className="card">Loading configuration...</div>;
+  if (!config && !err) return <TableSkeleton rows={5} cols={4} titleWidth={250} />;
+  if (!config) return <div className="alert alert-error">{err}</div>;
 
   return (
     <div>

@@ -4,6 +4,7 @@ import { api, formatDate, formatDateTime } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
+import { TableSkeleton } from '../components/SkeletonLoader';
 
 export default function LeavesPage() {
   const { user } = useAuth();
@@ -15,6 +16,7 @@ export default function LeavesPage() {
   const [form, setForm] = useState({ instructorId: '', startDate: '', endDate: '', reason: '' });
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
+  const [loading, setLoading] = useState(true);
 
   async function load() {
     const [lv, ins] = await Promise.all([api.get('/leaves'), api.get('/instructors')]);
@@ -23,7 +25,7 @@ export default function LeavesPage() {
   }
 
   useEffect(() => {
-    load().catch((e) => setErr(e.message));
+    load().catch((e) => setErr(e.message)).finally(() => setLoading(false));
   }, []);
 
   async function handleSubmit(e) {
@@ -65,6 +67,8 @@ export default function LeavesPage() {
   }
 
   const canReview = user?.role === 'ADMIN' || user?.subRole === 'HR';
+
+  if (loading && !err) return <TableSkeleton rows={5} cols={6} titleWidth={200} />;
 
   return (
     <div>

@@ -3,6 +3,7 @@ import { Map, Plus, Search, Eye } from 'lucide-react';
 import { api } from '../services/api';
 import Modal from '../components/Modal';
 import RouteMapPreview from '../components/RouteMapPreview';
+import { TableSkeleton } from '../components/SkeletonLoader';
 
 export default function RoutesPage() {
   const [routes, setRoutes] = useState([]);
@@ -11,6 +12,7 @@ export default function RoutesPage() {
   const [selectedRoute, setSelectedRoute] = useState(null);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const [form, setForm] = useState({
@@ -31,7 +33,7 @@ export default function RoutesPage() {
   }
 
   useEffect(() => {
-    load().catch((e) => setErr(e.message));
+    load().catch((e) => setErr(e.message)).finally(() => setLoading(false));
   }, []);
 
   async function searchPlaces() {
@@ -77,6 +79,8 @@ export default function RoutesPage() {
       load();
     } catch (e2) { setErr(e2.message); }
   }
+
+  if (loading && !err) return <TableSkeleton rows={5} cols={5} titleWidth={200} />;
 
   return (
     <div>

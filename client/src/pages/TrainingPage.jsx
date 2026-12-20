@@ -4,6 +4,7 @@ import { api, formatDateTime } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import ProgressBar from '../components/ProgressBar';
 import Modal from '../components/Modal';
+import { TableSkeleton } from '../components/SkeletonLoader';
 
 const QUIZ_QUESTIONS = [
   { q: 'What does an octagonal red sign indicate?', opts: ['Give Way', 'STOP completely', 'No Parking', 'Hospital Ahead'], ans: 1 },
@@ -25,12 +26,13 @@ export default function TrainingPage() {
   const [skillForm, setSkillForm] = useState({ skillName: 'Steering Control', rating: 3, note: '' });
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     api.get('/learners').then((r) => {
       setLearners(r.data);
       if (r.data[0]) setSelectedLearnerId(r.data[0].id);
-    }).catch((e) => setErr(e.message));
+    }).catch((e) => setErr(e.message)).finally(() => setLoading(false));
   }, []);
 
   async function submitQuiz() {
@@ -63,6 +65,8 @@ export default function TrainingPage() {
       setLearners(refreshed.data);
     } catch (e2) { setErr(e2.message); }
   }
+
+  if (loading && !err) return <TableSkeleton rows={5} cols={4} titleWidth={260} />;
 
   return (
     <div>

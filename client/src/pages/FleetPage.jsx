@@ -12,6 +12,7 @@ import { api, formatDate, formatDateTime, formatINR } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
+import { TableSkeleton } from '../components/SkeletonLoader';
 
 const emptyFine = () => ({
   challanNo: '',
@@ -26,6 +27,7 @@ export default function FleetPage() {
   const [vehicles, setVehicles] = useState([]);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
+  const [loading, setLoading] = useState(true);
 
   // Modals
   const [detailVehicle, setDetailVehicle] = useState(null);
@@ -49,7 +51,7 @@ export default function FleetPage() {
   }
 
   useEffect(() => {
-    load().catch((e) => setErr(e.message));
+    load().catch((e) => setErr(e.message)).finally(() => setLoading(false));
   }, []);
 
   async function handleFuelSubmit(e) {
@@ -161,6 +163,8 @@ export default function FleetPage() {
   const allFines = vehicles.flatMap((v) =>
     (v.trafficFines || []).map((f) => ({ ...f, vehicleCode: v.vehicleCode, vehicleName: v.name }))
   );
+
+  if (loading && !err) return <TableSkeleton rows={6} cols={7} titleWidth={210} />;
 
   return (
     <div>

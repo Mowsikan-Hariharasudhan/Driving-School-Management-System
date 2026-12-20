@@ -4,6 +4,7 @@ import { api, formatDate } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
+import { TableSkeleton } from '../components/SkeletonLoader';
 
 export default function LicencePage() {
   const { user } = useAuth();
@@ -22,6 +23,7 @@ export default function LicencePage() {
 
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
+  const [loading, setLoading] = useState(true);
 
   async function load() {
     const [licRes, flRes] = await Promise.all([api.get('/licences'), api.get('/fleet')]);
@@ -30,7 +32,7 @@ export default function LicencePage() {
   }
 
   useEffect(() => {
-    load().catch((e) => setErr(e.message));
+    load().catch((e) => setErr(e.message)).finally(() => setLoading(false));
   }, []);
 
   async function handleIssueLl(e) {
@@ -85,6 +87,8 @@ export default function LicencePage() {
       setErr(e2.message);
     }
   }
+
+  if (loading && !err) return <TableSkeleton rows={5} cols={7} titleWidth={210} />;
 
   return (
     <div>

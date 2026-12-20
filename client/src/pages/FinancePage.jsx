@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { IndianRupee, Printer, CreditCard } from 'lucide-react';
+import { IndianRupee, Printer, CreditCard, Smartphone, Copy, Check } from 'lucide-react';
 import { api, formatDate, formatINR } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
+import { TableSkeleton } from '../components/SkeletonLoader';
+import PayrollCollectionsHub from '../components/PayrollCollectionsHub';
 
 export default function FinancePage() {
   const { user } = useAuth();
@@ -14,9 +16,13 @@ export default function FinancePage() {
   const [onlinePaying, setOnlinePaying] = useState(null);
   const [onlineAmount, setOnlineAmount] = useState('');
   const [viewing, setViewing] = useState(null);
+  const [showUpiSetup, setShowUpiSetup] = useState(false);
+  const [upiWebhookStatus, setUpiWebhookStatus] = useState({ configured: false, endpoint: '/api/finance/webhooks/upi-sms' });
+  const [copiedUpi, setCopiedUpi] = useState(false);
   const [payForm, setPayForm] = useState({ amount: '', method: 'UPI', receiptRef: '', notes: '' });
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
+  const [loading, setLoading] = useState(true);
 
   async function load() {
     const [res, rzpStatus] = await Promise.all([
@@ -26,12 +32,16 @@ export default function FinancePage() {
     setInvoices(res.data);
     setRazorpayReady(Boolean(rzpStatus?.data?.configured));
     if (user?.role !== 'USER') {
-      const dash = await api.get('/analytics/dashboard').catch(() => null);
+      const [dash, upiSt] = await Promise.all([
+        api.get('/analytics/dashboard').catch(() => null),
+        api.get('/finance/upi-webhook-status').catch(() => null),
+      ]);
       setPayouts(dash?.data?.instructorPayouts || []);
+      if (upiSt?.data) setUpiWebhookStatus(upiSt.data);
     }
   }
 
-  useEffect(() => { load().catch((e) => setErr(e.message)); }, []);
+  useEffect(() => { load().catch((e) => setErr(e.message)).finally(() => setLoading(false)); }, []);
 
   async function handleRazorpayPay(e) {
     e.preventDefault();
@@ -86,11 +96,19 @@ export default function FinancePage() {
     } catch (e2) { setErr(e2.message); }
   }
 
+  if (loading && !err) return <TableSkeleton rows={6} cols={7} titleWidth={260} />;
+
   return (
     <div>
       <div className="control-bar">
         <div className="page-title-row"><h1 className="page-title">Finance, GST Billing & Payments</h1></div>
-        
+        {user?.role !== 'USER' && (
+          <div className="control-actions">
+            <button type="button" className="btn" onClick={() => setShowUpiSetup(true)}>
+              <Smartphone size={14} /> UPI SMS Setup
+            </button>
+          </div>
+        )}
       </div>
 
       {err && <div className="alert alert-error">{err}</div>}
@@ -172,41 +190,56 @@ export default function FinancePage() {
         </div>
       </div>
 
-      {/* Instructor Payroll by Hours Taught (Owner / Staff / HR) */}
-      {user?.role !== 'USER' && (
-        <div className="card" style={{ marginTop: 14 }}>
-          <div className="card-header">
-            <h2 className="card-title">Instructor Payouts (This Month · Hours Taught)</h2>
-            <span className="badge badge-purple">
-              Total {formatINR(payouts.reduce((s, p) => s + Number(p.pay || 0), 0))}
+      {/* Payroll & Collections Hub (below GST Billing table — Admin / Staff / HR) */}
+      {user?.role !== 'USER' && <PayrollCollectionsHub />}
+
+      <Modal open={showUpiSetup} title="Automatic UPI Payment SMS Sync" onClose={() => setShowUpiSetup(false)}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <span>Webhook Secret Status</span>
+            <span className={`badge ${upiWebhookStatus.configured ? 'badge-green' : 'badge-red'}`}>
+              {upiWebhookStatus.configured ? 'Shares CALL_WEBHOOK_SECRET' : 'Not Configured'}
             </span>
           </div>
-          {payouts.length === 0 ? (
-            <div style={{ color: '#7c8594', fontSize: 12.5 }}>No completed lessons recorded this month yet.</div>
-          ) : (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Instructor</th>
-                    <th>Hours Taught</th>
-                    <th>Computed Payout</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {payouts.map((p) => (
-                    <tr key={p.name}>
-                      <td><strong>{p.name}</strong></td>
-                      <td>{Number(p.hours).toFixed(2)} hrs</td>
-                      <td><strong style={{ color: '#1d7e4e' }}>{formatINR(p.pay)}</strong></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+
+          <p style={{ color: '#4b5563', lineHeight: 1.5 }}>
+            Add a second rule in your existing <strong>MacroDroid</strong> app triggered on <strong>SMS Received</strong> (contains <code>credited</code> or <code>UPI</code>). Payments are auto-reconciled only on an unambiguous match; otherwise staff receives an alert to confirm manually. Duplicate UTRs are always blocked.
+          </p>
+
+          <div className="field">
+            <label>Webhook Endpoint (POST)</label>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input readOnly value={upiWebhookStatus.endpoint} style={{ flex: 1, fontFamily: 'monospace', fontSize: 12 }} />
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => {
+                  navigator.clipboard?.writeText(`${window.location.origin}${upiWebhookStatus.endpoint}`).catch(() => {});
+                  setCopiedUpi(true);
+                  setTimeout(() => setCopiedUpi(false), 2000);
+                }}
+              >
+                {copiedUpi ? <><Check size={12} /> Copied</> : <><Copy size={12} /> Copy</>}
+              </button>
             </div>
-          )}
+          </div>
+
+          <div className="field">
+            <label>MacroDroid JSON Body</label>
+            <pre className="openui-code-view" style={{ marginTop: 0 }}>{`{
+  "sms": "{sms_message}",
+  "sender": "{sms_number}"
+}`}</pre>
+            <small style={{ color: '#6b7280' }}>
+              Reuse header <code>x-webhook-secret</code> with your <code>CALL_WEBHOOK_SECRET</code> value from <code>server/.env</code>.
+            </small>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" onClick={() => setShowUpiSetup(false)}>Done</button>
+          </div>
         </div>
-      )}
+      </Modal>
 
       <Modal open={Boolean(onlinePaying)} title={`Pay Online (Razorpay) — ${onlinePaying?.invoiceNo}`} onClose={() => setOnlinePaying(null)}>
         <form onSubmit={handleRazorpayPay} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

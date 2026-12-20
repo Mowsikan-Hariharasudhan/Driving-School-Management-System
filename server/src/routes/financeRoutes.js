@@ -5,6 +5,18 @@ const prisma = require('../config/prisma');
 const { ApiError, asyncHandler } = require('../middleware/errorHandler');
 const { authenticate, requireSubRoles, canAccessLearner } = require('../middleware/auth');
 const paymentService = require('../services/paymentService');
+const { processUpiCreditSms } = require('../services/upiSmsService');
+
+function verifyWebhookSecret(provided) {
+  const expected = process.env.CALL_WEBHOOK_SECRET || '';
+  if (!expected) return { ok: false, status: 503, message: 'Webhook secret is not configured in server/.env.' };
+  const a = Buffer.from(String(provided || ''), 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return { ok: false, status: 401, message: 'Invalid webhook secret.' };
+  }
+  return { ok: true };
+}
 
 function getRazorpayCreds() {
   const keyId = (process.env.RAZORPAY_KEY_ID || '').trim();
@@ -22,6 +34,224 @@ router.get('/razorpay/status', authenticate, asyncHandler(async (_req, res) => {
   res.json({
     success: true,
     data: { configured: Boolean(keyId && keySecret), keyId: keyId || null },
+  });
+}));
+
+// Check UPI SMS webhook configuration status (never exposes secret)
+router.get('/upi-webhook-status', authenticate, requireSubRoles('STAFF', 'HR'), (_req, res) => {
+  res.json({
+    success: true,
+    data: {
+      configured: Boolean(process.env.CALL_WEBHOOK_SECRET),
+      endpoint: '/api/finance/webhooks/upi-sms',
+    },
+  });
+});
+
+// Automatic UPI Payment SMS Sync Webhook (works with Android MacroDroid SMS Received trigger)
+router.post('/webhooks/upi-sms', asyncHandler(async (req, res) => {
+  const providedSecret =
+    req.get('x-webhook-secret') ||
+    req.get('x-call-secret') ||
+    req.query.secret ||
+    req.body?.secret;
+
+  const check = verifyWebhookSecret(providedSecret);
+  if (!check.ok) throw new ApiError(check.status, check.message);
+
+  const sms = req.body?.sms ?? req.body?.message ?? req.body?.text ?? req.body?.body ?? req.query?.sms;
+  const sender = req.body?.sender ?? req.body?.from ?? req.body?.number ?? 'Bank SMS';
+  if (!sms || String(sms).trim().length < 5) {
+    throw new ApiError(400, 'SMS message text is required.');
+  }
+
+  const outcome = await processUpiCreditSms({ sms: String(sms), sender: String(sender) });
+  const httpCode = outcome.status === 'RECONCILED' ? 201 : 200;
+  res.status(httpCode).json({ success: true, data: outcome });
+}));
+
+function getPeriodRange(period) {
+  const now = new Date();
+  if (period === 'week') {
+    const start = new Date(now);
+    const day = start.getDay();
+    const diffToMonday = day === 0 ? -6 : 1 - day;
+    start.setDate(start.getDate() + diffToMonday);
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+    end.setHours(23, 59, 59, 999);
+    const fmt = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    return { start, end, label: `${fmt(start)} – ${fmt(end)}` };
+  }
+  if (period === 'month') {
+    const start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+    const label = now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    return { start, end, label };
+  }
+  return { start: null, end: null, label: 'All Time' };
+}
+
+function overlapDays(rangeStart, rangeEnd, leaveStart, leaveEnd) {
+  const s = new Date(Math.max(leaveStart.getTime(), rangeStart ? rangeStart.getTime() : leaveStart.getTime()));
+  const e = new Date(Math.min(leaveEnd.getTime(), rangeEnd ? rangeEnd.getTime() : leaveEnd.getTime()));
+  if (e < s) return 0;
+  const msPerDay = 86400000;
+  return Math.floor((new Date(e.toDateString()) - new Date(s.toDateString())) / msPerDay) + 1;
+}
+
+// Payroll & Student Collections Hub summary (weekly / monthly / all)
+router.get('/payroll-summary', authenticate, requireSubRoles('STAFF', 'HR', 'INSTRUCTOR'), asyncHandler(async (req, res) => {
+  const period = ['week', 'month', 'all'].includes(req.query.period) ? req.query.period : 'week';
+  const { start, end, label } = getPeriodRange(period);
+  const isInstructorOnly = req.user.role !== 'ADMIN' && req.user.subRole === 'INSTRUCTOR';
+
+  const instructorWhere = isInstructorOnly
+    ? { id: req.user.instructorProfile?.id || '__none__' }
+    : { isActive: true };
+
+  const lessonDateWhere = start && end ? { startTime: { gte: start, lte: end } } : {};
+  const leaveDateWhere = start && end ? { startDate: { lte: end }, endDate: { gte: start } } : {};
+  const invoiceDateWhere = start && end ? { issuedAt: { gte: start, lte: end } } : {};
+
+  const [instructors, lessons, leaves, invoices] = await Promise.all([
+    prisma.instructorProfile.findMany({
+      where: instructorWhere,
+      include: { user: { select: { name: true, email: true } } },
+      orderBy: { employeeCode: 'asc' },
+    }),
+    prisma.lesson.findMany({
+      where: {
+        ...lessonDateWhere,
+        ...(isInstructorOnly ? { instructorId: req.user.instructorProfile?.id || '__none__' } : {}),
+      },
+      select: { instructorId: true, status: true, durationMin: true },
+    }),
+    prisma.leaveRequest.findMany({
+      where: {
+        status: 'APPROVED',
+        ...leaveDateWhere,
+        ...(isInstructorOnly ? { instructorId: req.user.instructorProfile?.id || '__none__' } : {}),
+      },
+      select: { instructorId: true, startDate: true, endDate: true },
+    }),
+    isInstructorOnly
+      ? Promise.resolve([])
+      : prisma.invoice.findMany({
+          where: invoiceDateWhere,
+          include: {
+            learner: { include: { user: { select: { name: true } } } },
+            payments: { select: { amount: true, method: true } },
+          },
+          orderBy: { issuedAt: 'desc' },
+        }),
+  ]);
+
+  const trainers = instructors.map((ins) => {
+    const insLessons = lessons.filter((l) => l.instructorId === ins.id);
+    const sessionsScheduled = insLessons.filter((l) => l.status !== 'CANCELLED').length;
+    const completedLessons = insLessons.filter((l) => l.status === 'COMPLETED');
+    const sessionsCompleted = completedLessons.length;
+    const sessionsCancelled = insLessons.filter((l) => l.status === 'CANCELLED').length;
+    const totalMinutes = completedLessons.reduce((s, l) => s + Number(l.durationMin || 0), 0);
+    const hoursWorked = Math.round((totalMinutes / 60) * 100) / 100;
+    const hourlyRate = Number(ins.hourlyRate || 0);
+    const computedSalary = Math.round(hoursWorked * hourlyRate);
+
+    const insLeaves = leaves.filter((lv) => lv.instructorId === ins.id);
+    const leaveDays = insLeaves.reduce((sum, lv) => sum + overlapDays(start, end, new Date(lv.startDate), new Date(lv.endDate)), 0);
+
+    let status = 'NO_SESSIONS';
+    if (sessionsCompleted > 0 || sessionsScheduled > 0) {
+      status = 'ACTIVE';
+    } else if (leaveDays > 0) {
+      status = 'ON_LEAVE';
+    }
+
+    return {
+      id: ins.id,
+      employeeCode: ins.employeeCode,
+      name: ins.user.name,
+      hourlyRate,
+      sessionsScheduled,
+      sessionsCompleted,
+      sessionsCancelled,
+      leaveDays,
+      hoursWorked,
+      computedSalary,
+      status,
+    };
+  });
+
+  const trainersWithSessions = trainers.filter((t) => t.sessionsScheduled > 0).length;
+  const trainersAttended = trainers.filter((t) => t.sessionsCompleted > 0).length;
+  const totalCompletedSessions = trainers.reduce((s, t) => s + t.sessionsCompleted, 0);
+  const totalHoursWorked = Math.round(trainers.reduce((s, t) => s + t.hoursWorked, 0) * 100) / 100;
+  const totalPayroll = Math.round(trainers.reduce((s, t) => s + t.computedSalary, 0));
+
+  let schoolRevenueCollected = 0;
+  let gstCollected = 0;
+  let govtFeesSeparate = 0;
+  let totalCollected = 0;
+  let studentOutstanding = 0;
+
+  const studentCollections = invoices.map((inv) => {
+    const schoolFee = Number(inv.schoolFee || 0);
+    const gstAmount = Number(inv.gstAmount || 0);
+    const govtFee = Number(inv.govtFee || 0);
+    const totalAmount = Number(inv.totalAmount || 0);
+    const paidAmount = Number(inv.paidAmount || 0);
+    const balanceDue = Math.max(0, totalAmount - paidAmount);
+    const methods = [...new Set((inv.payments || []).map((p) => p.method))];
+
+    // Pro-rate collected amounts cleanly keeping Govt RTO fee separate
+    const paidRatio = totalAmount > 0 ? Math.min(1, paidAmount / totalAmount) : 0;
+    schoolRevenueCollected += Math.round(schoolFee * paidRatio);
+    gstCollected += Math.round(gstAmount * paidRatio);
+    govtFeesSeparate += Math.round(govtFee * paidRatio);
+    totalCollected += paidAmount;
+    studentOutstanding += balanceDue;
+
+    return {
+      id: inv.id,
+      invoiceNo: inv.invoiceNo,
+      learnerName: inv.learner?.user?.name || 'Learner',
+      courseName: inv.description,
+      schoolFee,
+      gstAmount,
+      govtFee,
+      totalAmount,
+      paidAmount,
+      balanceDue,
+      methods,
+      status: inv.status,
+    };
+  });
+
+  res.json({
+    success: true,
+    data: {
+      period,
+      rangeLabel: label,
+      isInstructorOnly,
+      summary: {
+        totalTrainers: trainers.length,
+        trainersWithSessions,
+        trainersAttended,
+        totalCompletedSessions,
+        totalHoursWorked,
+        totalPayroll,
+        schoolRevenueCollected,
+        gstCollected,
+        govtFeesSeparate,
+        totalCollected,
+        studentOutstanding,
+        netSchoolMargin: schoolRevenueCollected - totalPayroll,
+      },
+      trainers,
+      studentCollections,
+    },
   });
 }));
 

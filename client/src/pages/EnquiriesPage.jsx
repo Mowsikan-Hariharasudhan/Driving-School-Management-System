@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Plus, Search, ArrowRightCircle } from 'lucide-react';
-import { api } from '../services/api';
+import { useEffect, useRef, useState } from 'react';
+import { Plus, Search, ArrowRightCircle, PhoneCall, Pencil, Copy, Check, Send, MessageCircle } from 'lucide-react';
+import { api, formatDateTime } from '../services/api';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
+import { TableSkeleton } from '../components/SkeletonLoader';
 
 export default function EnquiriesPage() {
   const [enquiries, setEnquiries] = useState([]);
@@ -12,25 +13,72 @@ export default function EnquiriesPage() {
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   const [showCreate, setShowCreate] = useState(false);
+  const [showCallSetup, setShowCallSetup] = useState(false);
+  const [webhookStatus, setWebhookStatus] = useState({ configured: false, endpoint: '/api/enquiries/webhooks/incoming-call' });
+  const [copiedUrl, setCopiedUrl] = useState(false);
+  const [formLinkModal, setFormLinkModal] = useState(null);
+  const [copiedFormLink, setCopiedFormLink] = useState(false);
+  const [liveSync, setLiveSync] = useState(true);
+  const [editing, setEditing] = useState(null);
   const [converting, setConverting] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const seenIdsRef = useRef(new Set());
+  const initializedRef = useRef(false);
 
   const [form, setForm] = useState({
     name: '', phone: '', email: '', source: 'CALL', vehicleType: 'CAR',
-    courseId: '', pickupAddress: '', hasLearnerLicence: false,
+    courseId: '', hasLearnerLicence: false, pickupAddress: '',
     prefersWomanInstructor: false, wantsTrialLesson: false, trialScheduledAt: '', notes: '',
+  });
+  const [editForm, setEditForm] = useState({
+    name: '', phone: '', email: '', vehicleType: 'CAR', courseId: '',
+    pickupAddress: '', hasLearnerLicence: false, prefersWomanInstructor: false,
+    wantsTrialLesson: false, trialScheduledAt: '', notes: '',
   });
   const [convForm, setConvForm] = useState({
     courseId: '', idProofRef: '', addressProofRef: '',
     photoRef: '', enrollmentSigned: false,
   });
 
-  async function load() {
+  async function load(silent = false) {
     const [eRes, cRes] = await Promise.all([api.get('/enquiries'), api.get('/courses')]);
-    setEnquiries(eRes.data);
-    setCourses(cRes.data);
+    const list = eRes.data || [];
+
+    if (silent && initializedRef.current) {
+      const freshCalls = list.filter((q) => !seenIdsRef.current.has(q.id));
+      if (freshCalls.length > 0) {
+        const latest = freshCalls[0];
+        setMsg(
+          latest.source === 'CALL'
+            ? `Incoming call auto-logged: ${latest.phone} (${latest.name}) · ${latest.referenceNo}`
+            : `New enquiry received: ${latest.name} (${latest.phone})`
+        );
+      }
+    }
+
+    seenIdsRef.current = new Set(list.map((q) => q.id));
+    initializedRef.current = true;
+    setEnquiries(list);
+    setCourses(cRes.data || []);
   }
 
-  useEffect(() => { load().catch((e) => setErr(e.message)); }, []);
+  useEffect(() => {
+    load(false)
+      .catch((e) => setErr(e.message))
+      .finally(() => setLoading(false));
+    api.get('/enquiries/webhook-status')
+      .then((res) => { if (res.data) setWebhookStatus(res.data); })
+      .catch(() => {});
+  }, []);
+
+  // Poll every 5s when Live Call Sync is ON so incoming calls appear without manual refresh
+  useEffect(() => {
+    if (!liveSync || loading) return;
+    const timer = setInterval(() => {
+      load(true).catch(() => {});
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [liveSync, loading]);
 
   async function handleCreate(e) {
     e.preventDefault();
@@ -42,6 +90,86 @@ export default function EnquiriesPage() {
       setForm({ name: '', phone: '', email: '', source: 'CALL', vehicleType: 'CAR', courseId: '', pickupAddress: '', hasLearnerLicence: false, prefersWomanInstructor: false, wantsTrialLesson: false, notes: '' });
       load();
     } catch (e2) { setErr(e2.message); }
+  }
+
+  function openEdit(q) {
+    setEditing(q);
+    setEditForm({
+      name: q.name === 'Incoming Caller' ? '' : q.name,
+      phone: q.phone || '',
+      email: q.email || '',
+      vehicleType: q.vehicleType || 'CAR',
+      courseId: q.courseId || '',
+      pickupAddress: q.pickupAddress || '',
+      hasLearnerLicence: Boolean(q.hasLearnerLicence),
+      prefersWomanInstructor: Boolean(q.prefersWomanInstructor),
+      wantsTrialLesson: Boolean(q.wantsTrialLesson),
+      trialScheduledAt: q.trialScheduledAt ? new Date(q.trialScheduledAt).toISOString().slice(0, 16) : '',
+      notes: q.notes || '',
+    });
+  }
+
+  function isUnconfirmedCall(q) {
+    if (q.source !== 'CALL' || q.status !== 'NEW') return false;
+    const notes = String(q.notes || '');
+    if (notes.includes('Confirmed by staff') || notes.includes('Completed via self-service form')) return false;
+    const hasDetails = Boolean(
+      q.courseId ||
+      q.pickupAddress ||
+      q.wantsTrialLesson ||
+      q.prefersWomanInstructor ||
+      q.hasLearnerLicence
+    );
+    return !hasDetails && notes.startsWith('Auto-logged from incoming call');
+  }
+
+  async function openSendForm(q) {
+    setErr('');
+    try {
+      const res = await api.get(`/enquiries/${q.id}/form-link`);
+      const origin = window.location.origin;
+      const fullUrl = `${origin}${res.data.path}`;
+      const cleanPhone = res.data.phone.replace(/\D/g, '');
+      const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+      const greeting = res.data.name && res.data.name !== 'Incoming Caller' ? res.data.name : 'there';
+      const msgText = `Hi ${greeting}, thanks for calling FirstGear Driving School! Please complete your quick enquiry form (Car/Scooter, course & preferences) here: ${fullUrl}`;
+      setFormLinkModal({
+        ...res.data,
+        fullUrl,
+        whatsappUrl: `https://wa.me/${waPhone}?text=${encodeURIComponent(msgText)}`,
+      });
+    } catch (e) { setErr(e.message); }
+  }
+
+  function copyCallerFormLink() {
+    if (!formLinkModal?.fullUrl) return;
+    navigator.clipboard?.writeText(formLinkModal.fullUrl).catch(() => {});
+    setCopiedFormLink(true);
+    setTimeout(() => setCopiedFormLink(false), 2000);
+  }
+
+  async function handleUpdate(e) {
+    e.preventDefault();
+    if (!editing) return;
+    setErr(''); setMsg('');
+    try {
+      const notesRaw = String(editForm.notes || '').trim();
+      const confirmedNotes =
+        notesRaw.startsWith('Auto-logged from incoming call') && !notesRaw.includes('Confirmed by staff')
+          ? `${notesRaw}\nConfirmed by staff`
+          : editForm.notes;
+      await api.patch(`/enquiries/${editing.id}`, { ...editForm, notes: confirmedNotes });
+      setMsg(`Updated enquiry ${editing.referenceNo}.`);
+      setEditing(null);
+      load(false);
+    } catch (e2) { setErr(e2.message); }
+  }
+
+  function copyWebhookEndpoint() {
+    const url = `${window.location.origin}${webhookStatus.endpoint}`;
+    navigator.clipboard?.writeText(url).catch(() => {});
+    setCopiedUrl(true);
+    setTimeout(() => setCopiedUrl(false), 2000);
   }
 
   async function handleConvert(e) {
@@ -68,15 +196,23 @@ export default function EnquiriesPage() {
     CONVERTED: enquiries.filter((q) => q.status === 'CONVERTED').length,
   };
 
+  if (loading && !err) return <TableSkeleton rows={6} cols={6} titleWidth={230} />;
+
   return (
     <div>
       <div className="control-bar">
-        <div className="page-title-row"><h1 className="page-title">Enquiries & Enrollment</h1></div>
+        <div className="page-title-row">
+          <h1 className="page-title">Enquiries & Enrollment</h1>
+         
+        </div>
         <div className="control-actions">
           <div className="search-box">
             <Search size={14} color="#9ca3af" />
             <input placeholder="Search name, phone, ref..." value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
+          <button type="button" className="btn" onClick={() => setShowCallSetup(true)}>
+            <PhoneCall size={14} /> Call Setup
+          </button>
           <button className="btn btn-primary" onClick={() => setShowCreate(true)}><Plus size={14} /> New Enquiry</button>
         </div>
       </div>
@@ -118,42 +254,88 @@ export default function EnquiriesPage() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((q) => (
+              {filtered.map((q) => {
+                const pendingCall = isUnconfirmedCall(q);
+                const hasPrefs = Boolean(
+                  q.wantsTrialLesson || q.prefersWomanInstructor || q.hasLearnerLicence || q.pickupAddress
+                );
+                return (
                 <tr key={q.id}>
                   <td><span className="ref-link">{q.referenceNo}</span></td>
                   <td>
-                    <div style={{ fontWeight: 600 }}>{q.name}</div>
-                    <div style={{ fontSize: 11.5, color: '#7c8594' }}>{q.phone}</div>
+                    <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      <span>{q.name}</span>
+                      {q.name === 'Incoming Caller' && (
+                        <span className="badge badge-amber" style={{ fontSize: 10 }}>Needs Details</span>
+                      )}
+                    </div>
+                    <div style={{ fontSize: 11.5, color: '#7c8594' }}>{q.phone} · {formatDateTime(q.updatedAt || q.createdAt)}</div>
                   </td>
                   <td><span className="badge badge-gray">{q.source}</span></td>
                   <td>
-                    <div>{q.vehicleType}</div>
-                    <div style={{ fontSize: 11.5, color: '#7c8594' }}>{q.course?.name || 'Not selected'}</div>
+                    {pendingCall ? (
+                      <>
+                        <span className="badge badge-amber" style={{ fontSize: 10.5 }}>Yet to confirm</span>
+                        <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 2 }}>Vehicle &amp; course pending</div>
+                      </>
+                    ) : (
+                      <>
+                        <div>{q.vehicleType}</div>
+                        <div style={{ fontSize: 11.5, color: '#7c8594' }}>{q.course?.name || 'Not selected'}</div>
+                      </>
+                    )}
                   </td>
                   <td style={{ fontSize: 11.5, color: '#4b5563' }}>
-                    {q.wantsTrialLesson && <div>Trial lesson</div>}
-                    {q.prefersWomanInstructor && <div>Woman instructor</div>}
-                    {q.hasLearnerLicence && <div>Has LL</div>}
-                    {q.pickupAddress && <div>{q.pickupAddress}</div>}
+                    {pendingCall && !hasPrefs ? (
+                      <span className="badge badge-gray" style={{ fontSize: 10.5, color: '#6b7280' }}>Yet to capture</span>
+                    ) : hasPrefs ? (
+                      <>
+                        {q.wantsTrialLesson && <div>Trial lesson</div>}
+                        {q.prefersWomanInstructor && <div>Woman instructor</div>}
+                        {q.hasLearnerLicence && <div>Has LL</div>}
+                        {q.pickupAddress && <div>{q.pickupAddress}</div>}
+                      </>
+                    ) : (
+                      <span style={{ color: '#9ca3af' }}>None specified</span>
+                    )}
                   </td>
                   <td><StatusBadge status={q.status} /></td>
                   <td>
                     {q.status !== 'CONVERTED' ? (
-                      <button
-                        className="btn btn-success btn-sm"
-                        onClick={() => {
-                          setConverting(q);
-                          setConvForm({ ...convForm, courseId: q.courseId || courses[0]?.id || '' });
-                        }}
-                      >
-                        <ArrowRightCircle size={13} /> Enroll
-                      </button>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          onClick={() => openSendForm(q)}
+                          title="Send self-service form link via WhatsApp"
+                        >
+                          <Send size={12} /> Send Form
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          onClick={() => openEdit(q)}
+                          title="Complete caller details"
+                        >
+                          <Pencil size={12} /> Details
+                        </button>
+                        <button
+                          className="btn btn-success btn-sm"
+                          onClick={() => {
+                            setConverting(q);
+                            setConvForm({ ...convForm, courseId: q.courseId || courses[0]?.id || '' });
+                          }}
+                        >
+                          <ArrowRightCircle size={13} /> Enroll
+                        </button>
+                      </div>
                     ) : (
                       <span style={{ fontSize: 11.5, color: '#2fa86e', fontWeight: 600 }}>{q.convertedLearner?.learnerCode}</span>
                     )}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -206,6 +388,151 @@ export default function EnquiriesPage() {
             <button type="submit" className="btn btn-primary">Save Enquiry</button>
           </div>
         </form>
+      </Modal>
+
+      <Modal open={Boolean(editing)} title={`Complete Enquiry — ${editing?.referenceNo}`} onClose={() => setEditing(null)}>
+        <form onSubmit={handleUpdate} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="form-grid">
+            <div className="field">
+              <label>Caller Full Name</label>
+              <input
+                required
+                placeholder="Enter caller's name"
+                value={editForm.name}
+                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+              />
+            </div>
+            <div className="field">
+              <label>Phone (Auto-captured)</label>
+              <input
+                required
+                value={editForm.phone}
+                onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+              />
+            </div>
+            <div className="field">
+              <label>Vehicle Type</label>
+              <select value={editForm.vehicleType} onChange={(e) => setEditForm({ ...editForm, vehicleType: e.target.value })}>
+                <option value="CAR">Car</option>
+                <option value="SCOOTER">Scooter</option>
+              </select>
+            </div>
+            <div className="field">
+              <label>Course Preference</label>
+              <select value={editForm.courseId} onChange={(e) => setEditForm({ ...editForm, courseId: e.target.value })}>
+                <option value="">Select course...</option>
+                {courses.map((c) => <option key={c.id} value={c.id}>{c.name} (₹{Number(c.baseFee) + Number(c.govtFee)})</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label>Email (Optional)</label>
+              <input type="email" value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} />
+            </div>
+            <div className="field">
+              <label>Pickup Address</label>
+              <input value={editForm.pickupAddress} onChange={(e) => setEditForm({ ...editForm, pickupAddress: e.target.value })} />
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 12.5 }}>
+            <label><input type="checkbox" checked={editForm.hasLearnerLicence} onChange={(e) => setEditForm({ ...editForm, hasLearnerLicence: e.target.checked })} /> Has Learner's Licence</label>
+            <label><input type="checkbox" checked={editForm.prefersWomanInstructor} onChange={(e) => setEditForm({ ...editForm, prefersWomanInstructor: e.target.checked })} /> Woman Instructor</label>
+            <label><input type="checkbox" checked={editForm.wantsTrialLesson} onChange={(e) => setEditForm({ ...editForm, wantsTrialLesson: e.target.checked })} /> Trial Lesson First</label>
+          </div>
+          {editForm.wantsTrialLesson && (
+            <div className="field">
+              <label>Trial Lesson Date &amp; Time</label>
+              <input
+                type="datetime-local"
+                value={editForm.trialScheduledAt}
+                onChange={(e) => setEditForm({ ...editForm, trialScheduledAt: e.target.value })}
+              />
+            </div>
+          )}
+          <div className="field"><label>Notes / Call Log</label><textarea rows={3} value={editForm.notes} onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })} /></div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <button type="button" className="btn" onClick={() => setEditing(null)}>Cancel</button>
+            <button type="submit" className="btn btn-primary">Save Details</button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal open={Boolean(formLinkModal)} title={`Send Self-Service Form — ${formLinkModal?.referenceNo}`} onClose={() => setFormLinkModal(null)}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <p style={{ color: '#4b5563', lineHeight: 1.5 }}>
+            Send this secure link to <strong>{formLinkModal?.name}</strong> (<strong>{formLinkModal?.phone}</strong>). They can enter their name, choose <strong>Car / Scooter</strong>, course, and preferences directly from their phone — your table updates automatically.
+          </p>
+
+          <div className="field">
+            <label>Unique Caller Form Link</label>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input readOnly value={formLinkModal?.fullUrl || ''} style={{ flex: 1, fontFamily: 'monospace', fontSize: 11.5 }} />
+              <button type="button" className="btn btn-sm" onClick={copyCallerFormLink}>
+                {copiedFormLink ? <><Check size={12} /> Copied</> : <><Copy size={12} /> Copy</>}
+              </button>
+            </div>
+            <small style={{ color: '#6b7280' }}>
+              Testing on a phone on the same Wi-Fi? Replace <code>localhost</code> with your laptop&apos;s Wi-Fi IP (e.g. <code>http://172.16.189.57:5173</code>).
+            </small>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
+            <a
+              href={formLinkModal?.fullUrl || '#'}
+              target="_blank"
+              rel="noreferrer"
+              className="btn"
+            >
+              Preview Form
+            </a>
+            <a
+              href={formLinkModal?.whatsappUrl || '#'}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-success"
+            >
+              <MessageCircle size={14} /> Send on WhatsApp
+            </a>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal open={showCallSetup} title="Automatic Incoming Call Bridge" onClose={() => setShowCallSetup(false)}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <span>Webhook Secret Status</span>
+            <span className={`badge ${webhookStatus.configured ? 'badge-green' : 'badge-red'}`}>
+              {webhookStatus.configured ? 'Configured in server/.env' : 'Not Configured'}
+            </span>
+          </div>
+
+          <div className="field">
+            <label>Webhook Endpoint (POST)</label>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input readOnly value={webhookStatus.endpoint} style={{ flex: 1, fontFamily: 'monospace', fontSize: 12 }} />
+              <button type="button" className="btn btn-sm" onClick={copyWebhookEndpoint}>
+                {copiedUrl ? <><Check size={12} /> Copied</> : <><Copy size={12} /> Copy</>}
+              </button>
+            </div>
+            <small style={{ color: '#6b7280' }}>
+              Expose your backend port <code>5000</code> via <code>ngrok</code> (or use your deployed HTTPS domain) and append this path.
+            </small>
+          </div>
+
+          <div className="field">
+            <label>MacroDroid JSON Body</label>
+            <pre className="openui-code-view" style={{ marginTop: 0 }}>{`{
+  "phone": "{call_number}",
+  "name": "{call_name}"
+}`}</pre>
+            <small style={{ color: '#6b7280' }}>
+              Add header <code>x-webhook-secret</code> with your <code>CALL_WEBHOOK_SECRET</code> value from <code>server/.env</code>.
+            </small>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" onClick={() => setShowCallSetup(false)}>Done</button>
+          </div>
+        </div>
       </Modal>
 
       <Modal open={Boolean(converting)} title={`Convert Enquiry — ${converting?.name}`} onClose={() => setConverting(null)}>

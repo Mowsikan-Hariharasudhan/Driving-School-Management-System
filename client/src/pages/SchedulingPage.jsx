@@ -17,6 +17,7 @@ import { api, formatDateTime } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
+import { TableSkeleton } from '../components/SkeletonLoader';
 
 const OPERATING_HOURS = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 
@@ -64,6 +65,7 @@ export default function SchedulingPage() {
   const [rescheduling, setRescheduling] = useState(null);
   const [availability, setAvailability] = useState(null);
   const [availLoading, setAvailLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [bookForm, setBookForm] = useState({
     learnerId: '',
@@ -107,7 +109,7 @@ export default function SchedulingPage() {
   }
 
   useEffect(() => {
-    load().catch((e) => setErr(e.message));
+    load().catch((e) => setErr(e.message)).finally(() => setLoading(false));
   }, []);
 
   // Automatically fetch live slot availability whenever modal date/hour/vehicleType changes
@@ -255,6 +257,8 @@ export default function SchedulingPage() {
     month: 'short',
     year: 'numeric',
   });
+
+  if (loading && !err) return <TableSkeleton rows={7} cols={6} titleWidth={230} />;
 
   return (
     <div>

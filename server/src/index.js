@@ -13,11 +13,13 @@ const fleetRoutes = require('./routes/fleetRoutes');
 const financeRoutes = require('./routes/financeRoutes');
 const routeRoutes = require('./routes/routeRoutes');
 const integrationRoutes = require('./routes/integrationRoutes');
+const aiRoutes = require('./routes/aiRoutes');
 
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || true, credentials: true }));
 app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
 
 // Health check
 app.get('/api/health', (_req, res) => {
@@ -35,6 +37,7 @@ app.use('/api/fleet', fleetRoutes);
 app.use('/api/finance', financeRoutes);
 app.use('/api/routes', routeRoutes);
 app.use('/api/operations', integrationRoutes);
+app.use('/api/ai', aiRoutes);
 
 // 404 fallback
 app.use((_req, res) => {

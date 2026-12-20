@@ -13,6 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import { KpiCard } from '../components/KpiCard';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
+import { DashboardSkeleton } from '../components/SkeletonLoader';
 
 export default function InstructorDashboardPage() {
   const { user } = useAuth();
@@ -138,7 +139,7 @@ export default function InstructorDashboardPage() {
   }
 
   if (err && !data) return <div className="alert alert-error">{err}</div>;
-  if (!data) return <div className="card">Loading Instructor Workspace...</div>;
+  if (!data) return <DashboardSkeleton />;
 
   const { counts, activeSession, assignments } = data;
 

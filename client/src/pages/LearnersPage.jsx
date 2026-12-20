@@ -4,15 +4,17 @@ import { api, formatDateTime, formatINR } from '../services/api';
 import StatusBadge from '../components/StatusBadge';
 import ProgressBar from '../components/ProgressBar';
 import Modal from '../components/Modal';
+import { TableSkeleton } from '../components/SkeletonLoader';
 
 export default function LearnersPage() {
   const [learners, setLearners] = useState([]);
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(null);
   const [err, setErr] = useState('');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get('/learners').then((r) => setLearners(r.data)).catch((e) => setErr(e.message));
+    api.get('/learners').then((r) => setLearners(r.data)).catch((e) => setErr(e.message)).finally(() => setLoading(false));
   }, []);
 
   async function openHistory(id) {
@@ -25,6 +27,8 @@ export default function LearnersPage() {
   const filtered = learners.filter(
     (l) => !search || l.user.name.toLowerCase().includes(search.toLowerCase()) || l.learnerCode.toLowerCase().includes(search.toLowerCase()) || l.user.phone.includes(search)
   );
+
+  if (loading && !err) return <TableSkeleton rows={6} cols={7} titleWidth={200} />;
 
   return (
     <div>

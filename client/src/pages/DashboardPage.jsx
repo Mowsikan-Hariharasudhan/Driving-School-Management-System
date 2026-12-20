@@ -1,25 +1,108 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Settings, Filter, Star, CarFront } from 'lucide-react';
+import { Search, Settings, Filter, Star, CarFront, X, Check, Trash2, BookmarkPlus } from 'lucide-react';
 import { api, formatDateTime, formatINR } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { KpiCard } from '../components/KpiCard';
 import StatusBadge from '../components/StatusBadge';
 import ProgressBar from '../components/ProgressBar';
-import { PlannedVsActualChart, CourseDonutChart } from '../components/Charts';
+import { PlannedVsActualChart, CourseDonutChart, FinanceBreakdownBar } from '../components/Charts';
+import { DashboardSkeleton } from '../components/SkeletonLoader';
+
+const PERIOD_OPTIONS = [
+  { key: 'month', label: 'This Month' },
+  { key: 'week', label: 'This Week' },
+  { key: 'today', label: 'Today' },
+  { key: 'all', label: 'All Time' },
+];
+
+const FAV_STORAGE_KEY = 'firstgear_dash_favorites';
+
+const DEFAULT_FAVS = [
+  { id: 'fav-today', label: "Today's Overview", search: '', period: 'today' },
+  { id: 'fav-week', label: 'This Week View', search: '', period: 'week' },
+  { id: 'fav-completed', label: 'Completed Lessons', search: 'COMPLETED', period: 'all' },
+];
+
+function readFavorites() {
+  try {
+    const raw = localStorage.getItem(FAV_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : DEFAULT_FAVS;
+  } catch {
+    return DEFAULT_FAVS;
+  }
+}
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState('');
+  const [period, setPeriod] = useState('month');
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [favOpen, setFavOpen] = useState(false);
+  const [favorites, setFavorites] = useState(() => readFavorites());
   const [error, setError] = useState('');
+
+  const filterRef = useRef(null);
+  const favRef = useRef(null);
+
+  useEffect(() => {
+    function onOutside(e) {
+      if (filterRef.current && !filterRef.current.contains(e.target)) setFilterOpen(false);
+      if (favRef.current && !favRef.current.contains(e.target)) setFavOpen(false);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') {
+        setFilterOpen(false);
+        setFavOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', onOutside);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
+
+  function saveFavorites(next) {
+    setFavorites(next);
+    try {
+      localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function addCurrentAsFavorite() {
+    const pLabel = PERIOD_OPTIONS.find((p) => p.key === period)?.label || 'This Month';
+    const label = search.trim() ? `"${search.trim()}" · ${pLabel}` : pLabel;
+    const item = { id: `fav-${Date.now()}`, label, search: search.trim(), period };
+    saveFavorites([item, ...favorites.filter((f) => f.label !== label)].slice(0, 8));
+  }
+
+  function applyFavorite(fav) {
+    setSearch(fav.search || '');
+    setPeriod(fav.period || 'month');
+    setFavOpen(false);
+  }
+
+  function removeFavorite(id) {
+    saveFavorites(favorites.filter((f) => f.id !== id));
+  }
 
   useEffect(() => {
     if (user?.role === 'USER') return;
-    api.get('/analytics/dashboard')
-      .then((res) => setData(res.data))
-      .catch((err) => setError(err.message));
-  }, [user]);
+    let active = true;
+    setRefreshing(true);
+    setError('');
+    api.get(`/analytics/dashboard?period=${period}`)
+      .then((res) => { if (active) setData(res.data); })
+      .catch((err) => { if (active) setError(err.message); })
+      .finally(() => { if (active) setRefreshing(false); });
+    return () => { active = false; };
+  }, [user, period]);
 
   // Simplified friendly home for Learner & Parent roles
   if (user?.role === 'USER') {
@@ -58,52 +141,118 @@ export default function DashboardPage() {
   }
 
   if (error) return <div className="alert alert-error">{error}</div>;
-  if (!data) return <div className="card">Loading FirstGear dashboard...</div>;
+  if (!data) return <DashboardSkeleton />;
 
-  const { kpis, finance, courseDistribution, monthlyTrend, recentLessons, fleetSummary } = data;
-  const filteredLessons = recentLessons.filter(
-    (l) =>
-      !search ||
-      l.lessonCode.toLowerCase().includes(search.toLowerCase()) ||
-      l.learnerName.toLowerCase().includes(search.toLowerCase()) ||
-      l.courseName.toLowerCase().includes(search.toLowerCase())
-  );
+  const { kpis, finance, courseDistribution, monthlyTrend, recentLessons, fleetSummary, sparklines, periodLabel } = data;
+  const activePeriodLabel = PERIOD_OPTIONS.find((p) => p.key === period)?.label || 'This Month';
+  const lessonCardTitle =
+    period === 'today' ? "Today's Lessons" : period === 'week' ? 'Week Lessons' : period === 'month' ? 'Month Lessons' : 'Total Lessons';
+  const q = search.trim().toLowerCase();
+
+  const filteredLessons = recentLessons.filter((l) => {
+    if (!q) return true;
+    return (
+      l.lessonCode.toLowerCase().includes(q) ||
+      l.learnerName.toLowerCase().includes(q) ||
+      l.courseName.toLowerCase().includes(q) ||
+      l.status.toLowerCase().includes(q) ||
+      (l.instructorName || '').toLowerCase().includes(q)
+    );
+  });
+
+  const filteredFleet = fleetSummary.filter((v) => {
+    if (!q) return true;
+    return (
+      v.vehicleCode.toLowerCase().includes(q) ||
+      v.name.toLowerCase().includes(q) ||
+      v.status.toLowerCase().includes(q)
+    );
+  });
 
   return (
-    <div>
-      {/* Control Bar matching reference */}
-      <div className="control-bar">
+    <div style={{ opacity: refreshing ? 0.72 : 1, transition: 'opacity 0.16s ease' }}>
+      {/* Control Bar */}
+      <div className="control-bar" style={{ gap: 10 }}>
         <div className="page-title-row">
-          <h1 className="page-title">Driving School Dashboard</h1>
-          <Settings size={16} color="#6b7280" />
+          <h1 className="page-title" style={{ fontSize: 18 }}>Driving School Dashboard</h1>
+          {user?.role === 'ADMIN' && (
+            <Link to="/config" title="Open Configuration" style={{ display: 'inline-flex', color: '#6b7280' }}>
+              <Settings size={15} />
+            </Link>
+          )}
+          {refreshing && <span className="badge badge-purple" style={{ fontSize: 10 }}>Updating...</span>}
         </div>
-        <div className="control-actions">
-          <div className="search-box">
-            <Search size={14} color="#9ca3af" />
+        <div className="control-actions" style={{ gap: 7, flexWrap: 'wrap' }}>
+          <div className="search-box" style={{ minWidth: 185, width: 210, padding: '5px 9px' }}>
+            <Search size={13.5} color="#9ca3af" />
             <input
-              placeholder="Search lessons, learners..."
+              placeholder="Search lessons, fleet..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                title="Clear search"
+                style={{ border: 'none', background: 'transparent', color: '#9ca3af', cursor: 'pointer', display: 'inline-flex', padding: 0 }}
+              >
+                <X size={13} />
+              </button>
+            )}
           </div>
-          <button className="btn"><Filter size={13} /> This Month</button>
-          <button className="btn"><Star size={13} /> Favorites</button>
+
+          {/* Period Filter Dropdown */}
+          <div ref={filterRef} style={{ position: 'relative' }}>
+            <button
+              type="button"
+              className={`btn${filterOpen ? ' btn-primary' : ''}`}
+              onClick={() => { setFilterOpen((v) => !v); setFavOpen(false); }}
+            >
+              <Filter size={13} /> {activePeriodLabel}
+            </button>
+            {filterOpen && (
+              <div className="topbar-popover" style={{ width: 190, top: 38, zIndex: 55 }}>
+                <div className="popover-header">
+                  <strong>Filter Period</strong>
+                </div>
+                <div style={{ padding: 6 }}>
+                  {PERIOD_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      className="account-menu-item"
+                      onClick={() => { setPeriod(opt.key); setFilterOpen(false); }}
+                      style={{ justifyContent: 'space-between' }}
+                    >
+                      <span>{opt.label}</span>
+                      {period === opt.key && <Check size={14} color="#624461" />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          
         </div>
       </div>
 
-      {/* 5 KPI Cards Row matching reference */}
+      {/* 5 Live Period-Aware KPI Cards */}
       <div className="kpi-grid">
         <KpiCard
           label="Active Enrollments"
           value={kpis.activeEnrollments}
-          sub="In Progress"
+          sub={activePeriodLabel}
           variant="sparkGreen"
+          series={sparklines?.lessons || []}
         />
         <KpiCard
-          label="Today's Lessons"
-          value={kpis.todayLessons}
-          sub={`${kpis.completedLessons} completed`}
+          label={lessonCardTitle}
+          value={kpis.periodLessons ?? kpis.todayLessons}
+          sub={`${kpis.scheduledLessons ?? 0} scheduled · ${kpis.completedLessons ?? 0} done`}
           variant="sparkPurple"
+          series={sparklines?.completed || []}
         />
         <KpiCard
           label="Fleet Available"
@@ -114,15 +263,15 @@ export default function DashboardPage() {
         />
         <KpiCard
           label="1st-Attempt Pass Rate"
-          value={`${kpis.firstAttemptPassRate}%`}
-          sub="RTO Driving Test"
+          value={kpis.totalTestsTaken > 0 ? `${kpis.firstAttemptPassRate}%` : '—'}
+          sub={kpis.totalTestsTaken > 0 ? `${kpis.passedTests}/${kpis.totalTestsTaken} passed` : 'No tests in period'}
           variant="ringGreen"
           percent={kpis.firstAttemptPassRate}
         />
         <KpiCard
           label="Enquiry Conversion"
-          value={`${kpis.conversionRate}%`}
-          sub="Lead → Enrolled"
+          value={kpis.totalEnquiries > 0 ? `${kpis.conversionRate}%` : '—'}
+          sub={kpis.totalEnquiries > 0 ? `${kpis.convertedEnquiries}/${kpis.totalEnquiries} converted` : 'No enquiries in period'}
           variant="ringBlue"
           percent={kpis.conversionRate}
         />
@@ -148,16 +297,24 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredLessons.map((l) => (
-                  <tr key={l.id}>
-                    <td><Link to="/scheduling" className="ref-link">{l.lessonCode}</Link></td>
-                    <td>{l.learnerName}</td>
-                    <td>{l.courseName}</td>
-                    <td><StatusBadge status={l.status} /></td>
-                    <td><ProgressBar value={l.progress} /></td>
-                    <td style={{ whiteSpace: 'nowrap', color: '#4b5563' }}>{formatDateTime(l.startTime)}</td>
+                {filteredLessons.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} style={{ textAlign: 'center', color: '#7c8594', padding: 18 }}>
+                      No lessons match <strong>{search || activePeriodLabel}</strong>.
+                    </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredLessons.map((l) => (
+                    <tr key={l.id}>
+                      <td><Link to="/scheduling" className="ref-link">{l.lessonCode}</Link></td>
+                      <td>{l.learnerName}</td>
+                      <td>{l.courseName}</td>
+                      <td><StatusBadge status={l.status} /></td>
+                      <td><ProgressBar value={l.progress} /></td>
+                      <td style={{ whiteSpace: 'nowrap', color: '#4b5563' }}>{formatDateTime(l.startTime)}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -179,17 +336,25 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {fleetSummary.map((v) => (
-                  <tr key={v.id}>
-                    <td>
-                      <div style={{ fontWeight: 600 }}>{v.vehicleCode}</div>
-                      <div style={{ fontSize: 11.5, color: '#7c8594' }}>{v.name}</div>
+                {filteredFleet.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} style={{ textAlign: 'center', color: '#7c8594', padding: 18 }}>
+                      No vehicles match <strong>{search}</strong>.
                     </td>
-                    <td><StatusBadge status={v.status} /></td>
-                    <td>{v.breakdowns}</td>
-                    <td><ProgressBar value={v.status === 'AVAILABLE' ? v.utilization : 0} /></td>
                   </tr>
-                ))}
+                ) : (
+                  filteredFleet.map((v) => (
+                    <tr key={v.id}>
+                      <td>
+                        <div style={{ fontWeight: 600 }}>{v.vehicleCode}</div>
+                        <div style={{ fontSize: 11.5, color: '#7c8594' }}>{v.name}</div>
+                      </td>
+                      <td><StatusBadge status={v.status} /></td>
+                      <td>{v.breakdowns}</td>
+                      <td><ProgressBar value={v.status === 'AVAILABLE' ? v.utilization : 0} /></td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -223,12 +388,18 @@ export default function DashboardPage() {
             <span>Outstanding Dues</span>
             <strong style={{ color: '#a16207' }}>{formatINR(finance.outstandingDues)}</strong>
           </div>
+          <FinanceBreakdownBar
+            revenue={finance.schoolRevenue}
+            govtFees={finance.govtFees}
+            operatingCost={finance.vehicleOperatingCost}
+            dues={finance.outstandingDues}
+          />
         </div>
 
         <div className="card">
           <div className="card-header">
             <h2 className="card-title">Lesson Analysis</h2>
-            <span style={{ fontSize: 11.5, color: '#7c8594' }}>This Month</span>
+            <span style={{ fontSize: 11.5, color: '#7c8594' }}>{periodLabel || activePeriodLabel}</span>
           </div>
           <PlannedVsActualChart data={monthlyTrend} />
         </div>
@@ -236,7 +407,7 @@ export default function DashboardPage() {
         <div className="card">
           <div className="card-header">
             <h2 className="card-title">Enrollments by Course</h2>
-            <span style={{ fontSize: 11.5, color: '#7c8594' }}>This Month</span>
+            <span style={{ fontSize: 11.5, color: '#7c8594' }}>{periodLabel || activePeriodLabel}</span>
           </div>
           <CourseDonutChart data={courseDistribution} />
         </div>
