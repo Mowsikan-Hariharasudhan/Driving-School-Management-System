@@ -25,6 +25,8 @@ import {
   X,
   Menu,
   HelpCircle,
+  KeyRound,
+  ClipboardCheck,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api, formatDateTime } from '../services/api';
@@ -42,6 +44,8 @@ const ALL_NAV = [
   { to: '/training', label: 'Training & Skills', section: 'Training', icon: GraduationCap, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
   { to: '/licences', label: 'Licence & RTO', section: 'Training', icon: FileBadge2, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
   { to: '/fleet', label: 'Fleet', section: 'Management', icon: CarFront, roles: ['ADMIN', 'EMPLOYEE'] },
+  { to: '/vehicle-allotment', label: 'Vehicle Allotment', section: 'Management', icon: KeyRound, roles: ['ADMIN', 'EMPLOYEE'], subRoles: ['OWNER', 'STAFF', 'HR'] },
+  { to: '/instructor/vehicle-inspection', label: 'Vehicle Inspection', section: 'Training', icon: ClipboardCheck, roles: ['ADMIN', 'EMPLOYEE'], subRoles: ['OWNER', 'INSTRUCTOR', 'STAFF'] },
   { to: '/leaves', label: 'Leaves', section: 'Management', icon: CalendarOff, roles: ['ADMIN', 'EMPLOYEE'] },
   { to: '/finance', label: 'Finance', section: 'Management', icon: Wallet, roles: ['ADMIN', 'EMPLOYEE', 'USER'], subRoles: ['OWNER', 'STAFF', 'HR', 'LEARNER', 'PARENT'] },
   { to: '/users', label: 'Users & Staff', section: 'Management', icon: ShieldCheck, roles: ['ADMIN', 'EMPLOYEE'], subRoles: ['OWNER', 'STAFF', 'HR'] },

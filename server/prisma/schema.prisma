@@ -278,11 +278,15 @@ model InstructorProfile {
   shiftEndHour  Int       @default(20)
   hourlyRate    Decimal   @db.Decimal(10, 2)
   canTeachCar   Boolean   @default(true)
-  canTeachScooter Boolean @default(false)
-  isActive      Boolean   @default(true)
-  createdAt     DateTime  @default(now())
+  canTeachScooter   Boolean   @default(false)
+  isActive          Boolean   @default(true)
+  assignedVehicleId String?   @unique
+  createdAt         DateTime  @default(now())
 
-  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignedVehicle Vehicle?        @relation("InstructorAssignedVehicle", fields: [assignedVehicleId], references: [id], onDelete: SetNull)
+  vehicleAssignments InstructorVehicleAssignment[]
+  vehicleComplaints  VehicleInspectionComplaint[]
   lessons         Lesson[]
   leaveRequests   LeaveRequest[]
   skillUpdates    SkillProgress[]
@@ -331,7 +335,11 @@ model Vehicle {
   breakdowns      VehicleBreakdown[]
   trafficFines    TrafficFine[]
   rtoTests        LicenceRecord[]     @relation("RtoTestVehicle")
-  incidentReports IncidentReport[]
+  incidentReports    IncidentReport[]
+  gpsDevice          GpsDevice?
+  assignedInstructor InstructorProfile? @relation("InstructorAssignedVehicle")
+  vehicleAssignments InstructorVehicleAssignment[]
+  vehicleComplaints  VehicleInspectionComplaint[]
 }
 
 model VehicleFuelLog {
@@ -466,21 +474,94 @@ model AssignmentMessage {
 }
 
 model GpsLocationLog {
-  id           String   @id @default(cuid())
-  lessonId     String
-  instructorId String
-  latitude     Float
-  longitude    Float
-  accuracy     Float?
-  speed        Float?
-  heading      Float?
-  recordedAt   DateTime @default(now())
+  id               String   @id @default(cuid())
+  lessonId         String
+  instructorId     String
+  vehicleId        String?
+  deviceIdentifier String?
+  latitude         Float
+  longitude        Float
+  accuracy         Float?
+  speed            Float?
+  heading          Float?
+  recordedAt       DateTime @default(now())
 
   lesson     Lesson            @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   instructor InstructorProfile @relation(fields: [instructorId], references: [id], onDelete: Cascade)
 
   @@index([lessonId, recordedAt])
   @@index([instructorId, recordedAt])
+  @@index([vehicleId, recordedAt])
+}
+
+model GpsDevice {
+  id               String    @id @default(cuid())
+  deviceIdentifier String    @unique
+  vehicleId        String    @unique
+  protocol         String    @default("HTTP") // HTTP | MQTT | TCP | SIM
+  apiKeyHash       String
+  isActive         Boolean   @default(true)
+  lastSeenAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+}
+
+model RouteDeviation {
+  id                String   @id @default(cuid())
+  lessonId          String
+  vehicleId         String?
+  instructorId      String
+  latitude          Float
+  longitude         Float
+  deviationDistanceM Float
+  reason            String?
+  reviewStatus      String   @default("PENDING") // PENDING | ACKNOWLEDGED | RESOLVED
+  detectedAt        DateTime @default(now())
+
+  @@index([lessonId, detectedAt])
+}
+
+model InstructorVehicleAssignment {
+  id           String    @id @default(cuid())
+  instructorId String
+  vehicleId    String
+  assignedAt   DateTime  @default(now())
+  releasedAt   DateTime?
+  status       String    @default("ACTIVE") // ACTIVE | RELEASED
+  notes        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  instructor InstructorProfile @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  vehicle    Vehicle           @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([instructorId, status])
+  @@index([vehicleId, status])
+}
+
+model VehicleInspectionComplaint {
+  id              String    @id @default(cuid())
+  lessonId        String
+  instructorId    String
+  vehicleId       String
+  checklist       Json      @default("{}")
+  category        String
+  severity        String    // LOW | MEDIUM | HIGH | CRITICAL
+  isEmergency     Boolean   @default(false)
+  description     String
+  remarks         String?
+  status          String    @default("SUBMITTED") // SUBMITTED | UNDER_REVIEW | MAINTENANCE_REQUIRED | RESOLVED | REJECTED
+  resolutionNotes String?
+  submittedAt     DateTime  @default(now())
+  resolvedAt      DateTime?
+
+  instructor InstructorProfile @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  vehicle    Vehicle           @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([instructorId, submittedAt])
+  @@index([vehicleId, status])
 }
 
 model IncidentReport {

@@ -13,7 +13,8 @@ import { useAuth } from '../context/AuthContext';
 import { KpiCard } from '../components/KpiCard';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
-import { DashboardSkeleton } from '../components/SkeletonLoader';
+import OlaMapView from '../components/OlaMapView';
+import { PageSkeleton } from '../components/SkeletonLoader';
 
 export default function InstructorDashboardPage() {
   const { user } = useAuth();
@@ -22,6 +23,7 @@ export default function InstructorDashboardPage() {
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
   const [detail, setDetail] = useState(null);
+  const [viewingRoute, setViewingRoute] = useState(null);
   const [messages, setMessages] = useState([]);
   const [newMsg, setNewMsg] = useState('');
   const [msgType, setMsgType] = useState('UPDATE');
@@ -139,7 +141,7 @@ export default function InstructorDashboardPage() {
   }
 
   if (err && !data) return <div className="alert alert-error">{err}</div>;
-  if (!data) return <DashboardSkeleton />;
+  if (!data) return <PageSkeleton />;
 
   const { counts, activeSession, assignments } = data;
 
@@ -149,9 +151,31 @@ export default function InstructorDashboardPage() {
         <div className="page-title-row">
           <h1 className="page-title">{isInstructor ? 'My Instructor Workspace' : 'Instructor Sessions Monitor'}</h1>
           {!isInstructor && <span className="badge badge-purple">Monitoring Mode (Read-only Actions)</span>}
-        </div>
+          <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
         {gpsStatus && <span className="badge badge-green"><MapPin size={12} style={{ marginRight: 4 }} />{gpsStatus}</span>}
-      </div>
+        <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
 
       {err && <div className="alert alert-error">{err}</div>}
       {msg && <div className="alert alert-success">{msg}</div>}
@@ -162,7 +186,18 @@ export default function InstructorDashboardPage() {
         <KpiCard label="Completed" value={counts.completed} sub="Finished sessions" variant="ringGreen" percent={counts.completed ? 100 : 0} />
         <KpiCard label="Pending Ack" value={counts.pendingAck} sub="Awaiting confirmation" variant="ringBlue" percent={counts.pendingAck ? 50 : 0} />
         <KpiCard label="Unread Alerts" value={counts.unreadNotifications} sub="Office updates" variant="icon" icon={<Navigation size={18} />} />
-      </div>
+        <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
 
       {activeSession && (
         <div className="card" style={{ marginBottom: 14, borderColor: '#bce5cf', background: '#f0fbf5' }}>
@@ -171,11 +206,44 @@ export default function InstructorDashboardPage() {
               <div style={{ fontSize: 12, color: '#166534', fontWeight: 700 }}>ACTIVE TRAINING SESSION</div>
               <div style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>
                 {activeSession.lessonCode} · {activeSession.learner.user.name} ({activeSession.vehicle.vehicleCode})
-              </div>
+                <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
               <div style={{ fontSize: 12, color: '#4b5563' }}>
                 Started: {formatDateTime(activeSession.actualStartTime)}
-              </div>
-            </div>
+                <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
+              <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <button className="btn btn-sm" onClick={() => startGpsTracking(activeSession.id)}>
                 <MapPin size={13} /> Share Live GPS
@@ -183,15 +251,59 @@ export default function InstructorDashboardPage() {
               <button className="btn btn-primary btn-sm" onClick={() => handleComplete(activeSession.id)}>
                 <CheckCircle2 size={13} /> Complete Session
               </button>
-            </div>
+              <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
           </div>
-        </div>
+        )}
+      </Modal>
+    </div>
+            <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
+          <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
       )}
 
       <div className="card">
         <div className="card-header">
           <h2 className="card-title">{isInstructor ? 'My Assigned Sessions' : 'All Instructor Sessions'}</h2>
-        </div>
+          <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
         <div className="table-wrap">
           <table>
             <thead>
@@ -216,7 +328,34 @@ export default function InstructorDashboardPage() {
                     <div style={{ fontSize: 11.5, color: '#7c8594' }}>{ls.enrollment?.course?.name || ls.type}</div>
                   </td>
                   <td>{ls.vehicle.vehicleCode} · {ls.vehicle.name}</td>
-                  <td>{ls.route ? ls.route.name : <span style={{ color: '#9ca3af' }}>Not set</span>}</td>
+                  <td>
+                    {ls.route ? (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <span>{ls.route.name}</span>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          style={{ padding: '2px 8px', fontSize: 11, color: '#714B67', borderColor: '#DED5DC' }}
+                          onClick={() => setViewingRoute(ls.route)}
+                        >
+                          View Route
+                        </button>
+                        <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
+                    ) : (
+                      <span style={{ color: '#9ca3af' }}>Not set</span>
+                    )}
+                  </td>
                   <td style={{ whiteSpace: 'nowrap' }}>{formatDateTime(ls.startTime)}</td>
                   <td>
                     <StatusBadge status={ls.status} />
@@ -245,14 +384,47 @@ export default function InstructorDashboardPage() {
                           <AlertTriangle size={12} />
                         </button>
                       )}
-                    </div>
+                      <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
-      </div>
+          <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
+        <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
 
       {/* Assignment Detail & Communication Modal */}
       <Modal open={Boolean(detail)} title={`Assignment ${detail?.lessonCode} — Details & Messages`} onClose={() => setDetail(null)}>
@@ -262,7 +434,18 @@ export default function InstructorDashboardPage() {
               <strong>Learner:</strong> {detail.learner.user.name} · <strong>Vehicle:</strong> {detail.vehicle.vehicleCode} ·{' '}
               <strong>Route:</strong> {detail.route?.name || 'Standard'}
               {detail.instructions && <div style={{ marginTop: 4 }}><strong>Instructions:</strong> {detail.instructions}</div>}
-            </div>
+              <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
 
             <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 10, maxHeight: 220, overflowY: 'auto', background: '#f9fafb' }}>
               {messages.length === 0 ? (
@@ -272,12 +455,45 @@ export default function InstructorDashboardPage() {
                   <div key={m.id} style={{ marginBottom: 8, paddingBottom: 6, borderBottom: '1px solid #eef0f3' }}>
                     <div style={{ fontSize: 11, color: '#6b7280' }}>
                       <strong>{m.senderName}</strong> ({m.senderRole}) · <span className="badge badge-purple">{m.messageType}</span>
-                    </div>
+                      <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
                     <div style={{ fontSize: 12.5, marginTop: 2 }}>{m.body}</div>
-                  </div>
+                    <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
                 ))
               )}
-            </div>
+              <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
+      </Modal>
+    </div>
 
             <form onSubmit={sendMessage} style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               <select value={msgType} onChange={(e) => setMsgType(e.target.value)} style={{ padding: '6px 8px', border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 12 }}>
@@ -295,7 +511,18 @@ export default function InstructorDashboardPage() {
               />
               <button type="submit" className="btn btn-primary btn-sm"><Send size={13} /> Send</button>
             </form>
+            <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
           </div>
+        )}
+      </Modal>
+    </div>
         )}
       </Modal>
 
@@ -311,16 +538,60 @@ export default function InstructorDashboardPage() {
               <option value="ROUTE_ISSUE">Route Issue</option>
               <option value="OTHER">Other</option>
             </select>
+            <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
           </div>
+        )}
+      </Modal>
+    </div>
           <div className="field">
             <label>Description</label>
             <textarea rows={3} required value={incidentForm.description} onChange={(e) => setIncidentForm({ ...incidentForm, description: e.target.value })} placeholder="Describe the issue for Office Staff..." />
+            <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
           </div>
+        )}
+      </Modal>
+    </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <button type="button" className="btn" onClick={() => setIncidentModal(null)}>Cancel</button>
             <button type="submit" className="btn btn-danger">Submit Incident Alert</button>
+            <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
           </div>
+        )}
+      </Modal>
+    </div>
         </form>
+      </Modal>
+      <Modal
+        open={Boolean(viewingRoute)}
+        title={`Assigned Route — ${viewingRoute?.name || ''}`}
+        onClose={() => setViewingRoute(null)}
+      >
+        {viewingRoute && (
+          <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+            <OlaMapView route={viewingRoute} height={440} />
+          </div>
+        )}
       </Modal>
     </div>
   );

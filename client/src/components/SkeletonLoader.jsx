@@ -65,6 +65,7 @@ export function DashboardSkeleton() {
   );
 }
 
+
 export function TableSkeleton({ rows = 6, cols = 6, titleWidth = 190 }) {
   return (
     <div aria-busy="true" aria-label="Loading data">
@@ -98,6 +99,7 @@ export function TableSkeleton({ rows = 6, cols = 6, titleWidth = 190 }) {
     </div>
   );
 }
+
 
 export function ProfileSkeleton() {
   return (
@@ -133,3 +135,6 @@ export function ProfileSkeleton() {
     </div>
   );
 }
+
+// Compatibility alias for teammate-contributed pages
+export const PageSkeleton = DashboardSkeleton;
