@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Plus, Search, ArrowRightCircle, PhoneCall, Pencil, Copy, Check, Send, MessageCircle } from 'lucide-react';
+import { Plus, Search, ArrowRightCircle, PhoneCall, Pencil, Copy, Check, Send, MessageCircle, Trash2 } from 'lucide-react';
 import { api, formatDateTime } from '../services/api';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
@@ -21,6 +21,7 @@ export default function EnquiriesPage() {
   const [liveSync, setLiveSync] = useState(true);
   const [editing, setEditing] = useState(null);
   const [converting, setConverting] = useState(null);
+  const [deletingEnquiry, setDeletingEnquiry] = useState(null);
   const [loading, setLoading] = useState(true);
   const seenIdsRef = useRef(new Set());
   const initializedRef = useRef(false);
@@ -328,6 +329,14 @@ export default function EnquiriesPage() {
                         >
                           <ArrowRightCircle size={13} /> Enroll
                         </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          style={{ color: '#b91c1c', borderColor: '#fecaca' }}
+                          onClick={() => setDeletingEnquiry(q)}
+                        >
+                          <Trash2 size={13} /> Delete
+                        </button>
                       </div>
                     ) : (
                       <span style={{ fontSize: 11.5, color: '#2fa86e', fontWeight: 600 }}>{q.convertedLearner?.learnerCode}</span>
@@ -388,6 +397,34 @@ export default function EnquiriesPage() {
             <button type="submit" className="btn btn-primary">Save Enquiry</button>
           </div>
         </form>
+      </Modal>
+
+      <Modal open={Boolean(deletingEnquiry)} title="Delete Enquiry" onClose={() => setDeletingEnquiry(null)}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <p style={{ fontSize: 13, margin: 0 }}>
+            Are you sure you want to delete enquiry <strong>{deletingEnquiry?.enquiryCode}</strong> ({deletingEnquiry?.name})?
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <button type="button" className="btn" onClick={() => setDeletingEnquiry(null)}>Cancel</button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ background: '#dc2626', borderColor: '#dc2626' }}
+              onClick={async () => {
+                try {
+                  await api.delete(`/enquiries/${deletingEnquiry.id}`);
+                  setMsg(`Deleted enquiry ${deletingEnquiry.enquiryCode}.`);
+                  setDeletingEnquiry(null);
+                  load(true);
+                } catch (e) {
+                  setErr(e.message || 'Failed to delete enquiry');
+                }
+              }}
+            >
+              Delete Enquiry
+            </button>
+          </div>
+        </div>
       </Modal>
 
       <Modal open={Boolean(editing)} title={`Complete Enquiry — ${editing?.referenceNo}`} onClose={() => setEditing(null)}>
@@ -454,6 +491,34 @@ export default function EnquiriesPage() {
             <button type="submit" className="btn btn-primary">Save Details</button>
           </div>
         </form>
+      </Modal>
+
+      <Modal open={Boolean(deletingEnquiry)} title="Delete Enquiry" onClose={() => setDeletingEnquiry(null)}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <p style={{ fontSize: 13, margin: 0 }}>
+            Are you sure you want to delete enquiry <strong>{deletingEnquiry?.enquiryCode}</strong> ({deletingEnquiry?.name})?
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <button type="button" className="btn" onClick={() => setDeletingEnquiry(null)}>Cancel</button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ background: '#dc2626', borderColor: '#dc2626' }}
+              onClick={async () => {
+                try {
+                  await api.delete(`/enquiries/${deletingEnquiry.id}`);
+                  setMsg(`Deleted enquiry ${deletingEnquiry.enquiryCode}.`);
+                  setDeletingEnquiry(null);
+                  load(true);
+                } catch (e) {
+                  setErr(e.message || 'Failed to delete enquiry');
+                }
+              }}
+            >
+              Delete Enquiry
+            </button>
+          </div>
+        </div>
       </Modal>
 
       <Modal open={Boolean(formLinkModal)} title={`Send Self-Service Form — ${formLinkModal?.referenceNo}`} onClose={() => setFormLinkModal(null)}>
@@ -558,6 +623,34 @@ export default function EnquiriesPage() {
             <button type="submit" className="btn btn-primary">Confirm Enrollment & Generate Invoice</button>
           </div>
         </form>
+      </Modal>
+
+      <Modal open={Boolean(deletingEnquiry)} title="Delete Enquiry" onClose={() => setDeletingEnquiry(null)}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <p style={{ fontSize: 13, margin: 0 }}>
+            Are you sure you want to delete enquiry <strong>{deletingEnquiry?.enquiryCode}</strong> ({deletingEnquiry?.name})?
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <button type="button" className="btn" onClick={() => setDeletingEnquiry(null)}>Cancel</button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ background: '#dc2626', borderColor: '#dc2626' }}
+              onClick={async () => {
+                try {
+                  await api.delete(`/enquiries/${deletingEnquiry.id}`);
+                  setMsg(`Deleted enquiry ${deletingEnquiry.enquiryCode}.`);
+                  setDeletingEnquiry(null);
+                  load(true);
+                } catch (e) {
+                  setErr(e.message || 'Failed to delete enquiry');
+                }
+              }}
+            >
+              Delete Enquiry
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
   );
