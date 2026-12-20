@@ -1,9 +1,192 @@
 const router = require('express').Router();
+const crypto = require('node:crypto');
 const { z } = require('zod');
 const prisma = require('../config/prisma');
 const { ApiError, asyncHandler } = require('../middleware/errorHandler');
 const { authenticate, requireSubRoles } = require('../middleware/auth');
 const bookingService = require('../services/bookingService');
+
+function signLessonQrToken(lessonId) {
+  const secret = process.env.JWT_SECRET || process.env.CALL_WEBHOOK_SECRET || 'firstgear-qr-fallback';
+  const sig = crypto.createHmac('sha256', secret).update(`lesson-qr:${lessonId}`).digest('hex').slice(0, 16);
+  return `${lessonId}.${sig}`;
+}
+
+function verifyLessonQrToken(token) {
+  const raw = String(token || '');
+  const dot = raw.lastIndexOf('.');
+  if (dot <= 0) return null;
+  const id = raw.slice(0, dot);
+  const sig = raw.slice(dot + 1);
+  const expected = signLessonQrToken(id).slice(dot + 1);
+  const a = Buffer.from(sig, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  return id;
+}
+
+// Public GET: safe lesson preview when learner scans QR code from phone camera
+router.get('/checkin/:token', asyncHandler(async (req, res) => {
+  const id = verifyLessonQrToken(req.params.token);
+  if (!id) throw new ApiError(403, 'Invalid or expired lesson QR code.');
+
+  const lesson = await prisma.lesson.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      lessonCode: true,
+      startTime: true,
+      endTime: true,
+      durationMin: true,
+      status: true,
+      actualStartTime: true,
+      attendanceStatus: true,
+      learner: { select: { user: { select: { name: true } } } },
+      instructor: { select: { user: { select: { name: true } } } },
+      vehicle: { select: { vehicleCode: true, name: true, type: true } },
+      enrollment: { select: { course: { select: { name: true } } } },
+    },
+  });
+  if (!lesson) throw new ApiError(404, 'Lesson not found.');
+
+  res.json({
+    success: true,
+    data: {
+      id: lesson.id,
+      lessonCode: lesson.lessonCode,
+      learnerName: lesson.learner.user.name,
+      instructorName: lesson.instructor.user.name,
+      vehicleCode: lesson.vehicle.vehicleCode,
+      vehicleName: lesson.vehicle.name,
+      courseName: lesson.enrollment?.course?.name || 'Driving Lesson',
+      startTime: lesson.startTime,
+      durationMin: lesson.durationMin,
+      status: lesson.status,
+      actualStartTime: lesson.actualStartTime,
+      attendanceStatus: lesson.attendanceStatus,
+      alreadyCheckedIn: lesson.attendanceStatus === 'PRESENT' && Boolean(lesson.actualStartTime),
+    },
+  });
+}));
+
+// Public POST: learner confirms presence by scanning QR (idempotent; unlocks live session & verifies payroll)
+router.post('/checkin/:token', asyncHandler(async (req, res) => {
+  const id = verifyLessonQrToken(req.params.token);
+  if (!id) throw new ApiError(403, 'Invalid or expired lesson QR code.');
+
+  const lesson = await prisma.lesson.findUnique({
+    where: { id },
+    include: {
+      learner: { select: { user: { select: { name: true } } } },
+      instructor: { select: { userId: true, user: { select: { name: true } } } },
+      vehicle: { select: { vehicleCode: true } },
+    },
+  });
+  if (!lesson) throw new ApiError(404, 'Lesson not found.');
+  if (lesson.status === 'CANCELLED') {
+    throw new ApiError(409, 'This lesson has been cancelled and cannot be checked in.');
+  }
+
+  // Idempotent: never overwrite the original verified check-in timestamp
+  if (lesson.attendanceStatus === 'PRESENT' && lesson.actualStartTime) {
+    return res.json({
+      success: true,
+      alreadyCheckedIn: true,
+      data: {
+        lessonCode: lesson.lessonCode,
+        learnerName: lesson.learner.user.name,
+        attendanceStatus: lesson.attendanceStatus,
+        actualStartTime: lesson.actualStartTime,
+      },
+    });
+  }
+
+  const now = new Date();
+  const updated = await prisma.lesson.update({
+    where: { id },
+    data: {
+      attendanceStatus: 'PRESENT',
+      actualStartTime: lesson.actualStartTime || now,
+      acknowledgedAt: lesson.acknowledgedAt || now,
+    },
+    select: {
+      id: true,
+      lessonCode: true,
+      attendanceStatus: true,
+      actualStartTime: true,
+    },
+  });
+
+  // Notify instructor + active Admin/Staff so live session & GPS unlock immediately
+  const staff = await prisma.user.findMany({
+    where: {
+      isActive: true,
+      OR: [{ role: 'ADMIN' }, { role: 'EMPLOYEE', subRole: 'STAFF' }],
+    },
+    select: { id: true },
+  });
+  const recipients = [...new Set([lesson.instructor.userId, ...staff.map((u) => u.id)])];
+  if (recipients.length > 0) {
+    await prisma.notification.createMany({
+      data: recipients.map((userId) => ({
+        userId,
+        channel: 'IN_APP',
+        title: 'Learner QR Check-In Verified',
+        message: `${lesson.learner.user.name} checked in for ${lesson.lessonCode} (${lesson.vehicle.vehicleCode}). Session & GPS ready.`,
+      })),
+    });
+  }
+
+  res.json({
+    success: true,
+    alreadyCheckedIn: false,
+    data: {
+      ...updated,
+      learnerName: lesson.learner.user.name,
+      vehicleCode: lesson.vehicle.vehicleCode,
+    },
+  });
+}));
+
+// Authenticated GET: generate signed QR check-in token for a lesson
+router.get('/:id/qr-token', authenticate, asyncHandler(async (req, res) => {
+  const lesson = await prisma.lesson.findUnique({
+    where: { id: req.params.id },
+    include: {
+      learner: { select: { id: true, user: { select: { name: true } } } },
+      instructor: { select: { id: true, user: { select: { name: true } } } },
+      vehicle: { select: { vehicleCode: true, name: true } },
+    },
+  });
+  if (!lesson) throw new ApiError(404, 'Lesson not found.');
+
+  const isStaff = req.user.role === 'ADMIN' || req.user.subRole === 'STAFF' || req.user.subRole === 'HR';
+  const isInstructor = req.user.subRole === 'INSTRUCTOR' && req.user.instructorProfile?.id === lesson.instructorId;
+  const isLearner = req.user.subRole === 'LEARNER' && req.user.learnerProfile?.id === lesson.learnerId;
+  const isParent = req.user.subRole === 'PARENT' && (req.user.linkedLearners || []).some((l) => l.id === lesson.learnerId);
+  if (!isStaff && !isInstructor && !isLearner && !isParent) {
+    throw new ApiError(403, 'Access denied to this lesson QR code.');
+  }
+
+  const token = signLessonQrToken(lesson.id);
+  res.json({
+    success: true,
+    data: {
+      token,
+      path: `/checkin/${token}`,
+      lessonCode: lesson.lessonCode,
+      learnerName: lesson.learner.user.name,
+      instructorName: lesson.instructor.user.name,
+      vehicleCode: lesson.vehicle.vehicleCode,
+      vehicleName: lesson.vehicle.name,
+      startTime: lesson.startTime,
+      durationMin: lesson.durationMin,
+      status: lesson.status,
+      attendanceStatus: lesson.attendanceStatus,
+      actualStartTime: lesson.actualStartTime,
+    },
+  });
+}));
 
 // Check available instructors & vehicles for a time slot
 router.get('/availability', authenticate, asyncHandler(async (req, res) => {

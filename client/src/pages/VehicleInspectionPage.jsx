@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ClipboardCheck, AlertTriangle } from 'lucide-react';
+import { ClipboardCheck, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { api, formatDateTime } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import StatusBadge from '../components/StatusBadge';
 
 const CHECKLIST_ITEMS = [
   { key: 'brakes', label: 'Brakes', options: ['Good', 'Defective'] },
@@ -32,7 +34,10 @@ const CATEGORIES = [
 ];
 
 export default function VehicleInspectionPage() {
+  const { user } = useAuth();
+  const isInstructor = user?.subRole === 'INSTRUCTOR';
   const [lessons, setLessons] = useState([]);
+  const [complaints, setComplaints] = useState([]);
   const [selectedLessonId, setSelectedLessonId] = useState('');
   const [checklist, setChecklist] = useState(() =>
     Object.fromEntries(CHECKLIST_ITEMS.map((i) => [i.key, i.options[0]]))
@@ -45,16 +50,115 @@ export default function VehicleInspectionPage() {
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
 
+  async function loadAdminQueue() {
+    const res = await api.get('/inspections');
+    setComplaints(res.data || []);
+  }
+
   useEffect(() => {
-    api
-      .get('/inspections/upcoming')
-      .then((res) => {
-        const list = res.data || [];
-        setLessons(list);
-        if (list.length) setSelectedLessonId(list[0].id);
-      })
-      .catch((e) => setErr(e.message));
-  }, []);
+    setErr('');
+    if (isInstructor) {
+      api
+        .get('/inspections/upcoming')
+        .then((res) => {
+          const list = res.data || [];
+          setLessons(list);
+          if (list.length) setSelectedLessonId(list[0].id);
+        })
+        .catch((e) => setErr(e.message));
+    } else {
+      loadAdminQueue().catch((e) => setErr(e.message));
+    }
+  }, [isInstructor]);
+
+  async function resolveComplaint(id, markVehicleAvailable) {
+    setErr('');
+    setMsg('');
+    try {
+      await api.put(`/inspections/${id}/status`, {
+        status: 'RESOLVED',
+        resolutionNotes: markVehicleAvailable ? 'Inspected & cleared for lessons.' : 'Reviewed by staff.',
+        markVehicleAvailable,
+      });
+      setMsg(markVehicleAvailable ? 'Complaint resolved and vehicle marked AVAILABLE.' : 'Complaint marked as RESOLVED.');
+      loadAdminQueue();
+    } catch (e) {
+      setErr(e.message);
+    }
+  }
+
+  if (!isInstructor) {
+    return (
+      <div className="page">
+        <div className="control-bar">
+          <div className="page-title-row">
+            <ClipboardCheck size={20} color="#624461" />
+            <h1 className="page-title">Vehicle Inspection Reports</h1>
+            <span className="badge badge-purple">Admin / Staff Review Queue</span>
+          </div>
+        </div>
+
+        {err && <div className="alert alert-error">{err}</div>}
+        {msg && <div className="alert alert-success">{msg}</div>}
+
+        <div className="card">
+          {complaints.length === 0 ? (
+            <div style={{ textAlign: 'center', color: '#6b7280', padding: 28, fontSize: 13 }}>
+              No vehicle inspection complaints submitted yet. Instructors submit pre-lesson safety checklists from their own login.
+            </div>
+          ) : (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Vehicle</th>
+                    <th>Instructor</th>
+                    <th>Category</th>
+                    <th>Severity</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {complaints.map((c) => (
+                    <tr key={c.id}>
+                      <td>
+                        <div style={{ fontWeight: 600 }}>{c.vehicle?.vehicleCode}</div>
+                        <div style={{ fontSize: 11, color: '#7c8594' }}>{c.vehicle?.name}</div>
+                      </td>
+                      <td>{c.instructor?.user?.name || '—'}</td>
+                      <td>{c.category}</td>
+                      <td>
+                        <span className={`badge ${c.severity === 'CRITICAL' ? 'badge-red' : c.severity === 'HIGH' ? 'badge-amber' : 'badge-gray'}`}>
+                          {c.severity}
+                        </span>
+                      </td>
+                      <td style={{ maxWidth: 240, fontSize: 12.5 }}>{c.description}</td>
+                      <td><StatusBadge status={c.status} /></td>
+                      <td style={{ whiteSpace: 'nowrap', fontSize: 12 }}>{formatDateTime(c.submittedAt)}</td>
+                      <td>
+                        {c.status !== 'RESOLVED' ? (
+                          <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                            <button type="button" className="btn btn-success btn-sm" onClick={() => resolveComplaint(c.id, true)}>
+                              <CheckCircle2 size={12} /> Resolve &amp; Clear
+                            </button>
+                          </div>
+                        ) : (
+                          <span style={{ fontSize: 11.5, color: '#1d7e4e', fontWeight: 600 }}>Resolved</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   const selectedLesson = lessons.find((l) => l.id === selectedLessonId);
 

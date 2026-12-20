@@ -342,7 +342,7 @@ export default function Layout({ children }) {
                   <NavLink
                     key={item.to}
                     to={item.to}
-                    end={item.to === '/'}
+                    end={item.to === '/' || item.to === '/instructor'}
                     className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}
                   >
                     <Icon size={15} />
@@ -396,7 +396,7 @@ export default function Layout({ children }) {
                       <NavLink
                         key={item.to}
                         to={item.to}
-                        end={item.to === '/'}
+                        end={item.to === '/' || item.to === '/instructor'}
                         className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}
                         onClick={() => setMobileOpen(false)}
                       >

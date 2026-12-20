@@ -12,12 +12,14 @@ import {
   Clock,
   CarFront,
   UserCheck,
+  QrCode,
 } from 'lucide-react';
 import { api, formatDateTime } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
 import BookingWizardModal from '../components/BookingWizardModal';
+import LessonQrModal from '../components/LessonQrModal';
 
 const OPERATING_HOURS = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 
@@ -63,6 +65,7 @@ export default function SchedulingPage() {
   const [cancelling, setCancelling] = useState(null);
   const [cancelReason, setCancelReason] = useState('');
   const [rescheduling, setRescheduling] = useState(null);
+  const [qrLessonId, setQrLessonId] = useState(null);
   const [availability, setAvailability] = useState(null);
   const [availLoading, setAvailLoading] = useState(false);
 
@@ -490,10 +493,25 @@ export default function SchedulingPage() {
                       {formatDateTime(l.startTime)} <small style={{ color: '#7c8594' }}>({l.durationMin}m)</small>
                     </td>
                     <td>{l.lessonConsumed ? <span className="badge badge-purple">Yes</span> : <span className="badge badge-gray">No</span>}</td>
-                    <td><StatusBadge status={l.status} /></td>
+                    <td>
+                      <StatusBadge status={l.status} />
+                      {l.attendanceStatus === 'PRESENT' && (
+                        <div style={{ marginTop: 3 }}>
+                          <span className="badge badge-green" style={{ fontSize: 10 }}>QR Verified</span>
+                        </div>
+                      )}
+                    </td>
                     <td>
                       {l.status === 'SCHEDULED' && (
                         <div style={{ display: 'flex', gap: 4 }}>
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            title="QR Check-In"
+                            onClick={() => setQrLessonId(l.id)}
+                          >
+                            <QrCode size={13} />
+                          </button>
                           {user?.role !== 'USER' && (
                             <button className="btn btn-success btn-sm" onClick={() => setCompleting(l)} title="Complete">
                               <CheckCircle size={13} />
@@ -619,6 +637,13 @@ export default function SchedulingPage() {
           );
         })()}
       </Modal>
+
+      <LessonQrModal
+        open={Boolean(qrLessonId)}
+        lessonId={qrLessonId}
+        onClose={() => setQrLessonId(null)}
+        onVerified={() => load().catch(() => {})}
+      />
     </div>
   );
 }

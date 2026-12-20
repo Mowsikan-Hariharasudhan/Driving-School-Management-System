@@ -25,6 +25,7 @@ import AssistantPage from './pages/AssistantPage';
 import ProfilePage from './pages/ProfilePage';
 import HelpPage from './pages/HelpPage';
 import CallerFormPage from './pages/CallerFormPage';
+import LessonCheckInPage from './pages/LessonCheckInPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 function Protected({ children }) {
@@ -56,6 +57,7 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/help" element={<HelpRoute />} />
             <Route path="/enquiry/fill/:token" element={<CallerFormPage />} />
+            <Route path="/checkin/:token" element={<LessonCheckInPage />} />
             <Route path="/" element={<Protected><DashboardPage /></Protected>} />
             <Route path="/enquiries" element={<Protected><EnquiriesPage /></Protected>} />
             <Route path="/learners" element={<Protected><LearnersPage /></Protected>} />

@@ -7,6 +7,7 @@ import {
   Navigation,
   MapPin,
   Send,
+  QrCode,
 } from 'lucide-react';
 import { api, formatDateTime } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -15,6 +16,7 @@ import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
 import OlaMapView from '../components/OlaMapView';
 import { PageSkeleton } from '../components/SkeletonLoader';
+import LessonQrModal from '../components/LessonQrModal';
 
 export default function InstructorDashboardPage() {
   const { user } = useAuth();
@@ -24,6 +26,7 @@ export default function InstructorDashboardPage() {
   const [msg, setMsg] = useState('');
   const [detail, setDetail] = useState(null);
   const [viewingRoute, setViewingRoute] = useState(null);
+  const [qrLessonId, setQrLessonId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [newMsg, setNewMsg] = useState('');
   const [msgType, setMsgType] = useState('UPDATE');
@@ -359,10 +362,16 @@ export default function InstructorDashboardPage() {
                   <td style={{ whiteSpace: 'nowrap' }}>{formatDateTime(ls.startTime)}</td>
                   <td>
                     <StatusBadge status={ls.status} />
+                    {ls.attendanceStatus === 'PRESENT' && <div style={{ fontSize: 10.5, color: '#166534', fontWeight: 600, marginTop: 2 }}>QR Verified</div>}
                     {ls.acknowledgedAt && <div style={{ fontSize: 10.5, color: '#1d7e4e', marginTop: 2 }}>Acknowledged</div>}
                   </td>
                   <td>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                      {ls.status === 'SCHEDULED' && (
+                        <button type="button" className="btn btn-sm" onClick={() => setQrLessonId(ls.id)} title="Show QR Check-In Code">
+                          <QrCode size={12} /> QR
+                        </button>
+                      )}
                       {isInstructor && ls.status === 'SCHEDULED' && !ls.acknowledgedAt && (
                         <button className="btn btn-sm" onClick={() => handleAcknowledge(ls.id)}>Ack</button>
                       )}
@@ -593,6 +602,12 @@ export default function InstructorDashboardPage() {
           </div>
         )}
       </Modal>
+      <LessonQrModal
+        open={Boolean(qrLessonId)}
+        lessonId={qrLessonId}
+        onClose={() => setQrLessonId(null)}
+        onVerified={() => load().catch(() => {})}
+      />
     </div>
   );
 }

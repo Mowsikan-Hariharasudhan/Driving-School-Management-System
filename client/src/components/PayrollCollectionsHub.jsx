@@ -36,13 +36,14 @@ export default function PayrollCollectionsHub() {
   function exportCsv() {
     if (!data) return;
     const rows = [
-      ['Type', 'Name / Learner', 'Code / Invoice', 'Scheduled', 'Attended', 'Cancelled', 'Leave Days', 'Hours', 'Rate/hr', 'Amount (INR)', 'Balance (INR)', 'Status'],
+      ['Type', 'Name / Learner', 'Code / Invoice', 'Scheduled', 'Attended', 'QR Verified', 'Cancelled', 'Leave Days', 'Hours', 'Rate/hr', 'Amount (INR)', 'Balance (INR)', 'Status'],
       ...data.trainers.map((t) => [
         'TRAINER',
         t.name,
         t.employeeCode,
         t.sessionsScheduled,
         t.sessionsCompleted,
+        t.verifiedCheckIns || 0,
         t.sessionsCancelled,
         t.leaveDays,
         t.hoursWorked.toFixed(2),
@@ -55,6 +56,7 @@ export default function PayrollCollectionsHub() {
         'STUDENT',
         s.learnerName,
         s.invoiceNo,
+        '',
         '',
         '',
         '',
@@ -132,7 +134,7 @@ export default function PayrollCollectionsHub() {
             <div>
               <div className="kpi-label">Total Hours Taught</div>
               <div className="payroll-kpi-val">{s.totalHoursWorked.toFixed(2)} hrs</div>
-              <div className="kpi-sub">{s.totalCompletedSessions} completed session(s)</div>
+              <div className="kpi-sub">{s.totalCompletedSessions} completed · {s.totalVerifiedCheckIns || 0} QR verified</div>
             </div>
             <span className="payroll-kpi-icon blue"><Clock size={18} /></span>
           </div>
@@ -188,6 +190,7 @@ export default function PayrollCollectionsHub() {
                   <th>Instructor</th>
                   <th>Scheduled</th>
                   <th>Attended</th>
+                  <th>QR Verified</th>
                   <th>Cancelled</th>
                   <th>Leave</th>
                   <th>Hours Worked</th>
@@ -199,7 +202,7 @@ export default function PayrollCollectionsHub() {
               <tbody>
                 {(data?.trainers || []).length === 0 ? (
                   <tr>
-                    <td colSpan={9} style={{ textAlign: 'center', color: '#7c8594', padding: 20 }}>
+                    <td colSpan={10} style={{ textAlign: 'center', color: '#7c8594', padding: 20 }}>
                       No instructors found for this period.
                     </td>
                   </tr>
@@ -213,6 +216,13 @@ export default function PayrollCollectionsHub() {
                       <td>{t.sessionsScheduled}</td>
                       <td style={{ fontWeight: 600, color: t.sessionsCompleted > 0 ? '#1d7e4e' : '#6b7280' }}>
                         {t.sessionsCompleted}
+                      </td>
+                      <td>
+                        {(t.verifiedCheckIns || 0) > 0 ? (
+                          <span className="badge badge-green">{t.verifiedCheckIns} verified</span>
+                        ) : (
+                          <span style={{ color: '#9ca3af', fontSize: 12 }}>0</span>
+                        )}
                       </td>
                       <td style={{ color: t.sessionsCancelled > 0 ? '#b42318' : '#6b7280' }}>
                         {t.sessionsCancelled}

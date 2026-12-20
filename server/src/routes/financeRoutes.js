@@ -126,7 +126,7 @@ router.get('/payroll-summary', authenticate, requireSubRoles('STAFF', 'HR', 'INS
         ...lessonDateWhere,
         ...(isInstructorOnly ? { instructorId: req.user.instructorProfile?.id || '__none__' } : {}),
       },
-      select: { instructorId: true, status: true, durationMin: true },
+      select: { instructorId: true, status: true, durationMin: true, attendanceStatus: true },
     }),
     prisma.leaveRequest.findMany({
       where: {
@@ -153,6 +153,7 @@ router.get('/payroll-summary', authenticate, requireSubRoles('STAFF', 'HR', 'INS
     const sessionsScheduled = insLessons.filter((l) => l.status !== 'CANCELLED').length;
     const completedLessons = insLessons.filter((l) => l.status === 'COMPLETED');
     const sessionsCompleted = completedLessons.length;
+    const verifiedCheckIns = insLessons.filter((l) => l.attendanceStatus === 'PRESENT').length;
     const sessionsCancelled = insLessons.filter((l) => l.status === 'CANCELLED').length;
     const totalMinutes = completedLessons.reduce((s, l) => s + Number(l.durationMin || 0), 0);
     const hoursWorked = Math.round((totalMinutes / 60) * 100) / 100;
@@ -176,6 +177,7 @@ router.get('/payroll-summary', authenticate, requireSubRoles('STAFF', 'HR', 'INS
       hourlyRate,
       sessionsScheduled,
       sessionsCompleted,
+      verifiedCheckIns,
       sessionsCancelled,
       leaveDays,
       hoursWorked,
@@ -187,6 +189,7 @@ router.get('/payroll-summary', authenticate, requireSubRoles('STAFF', 'HR', 'INS
   const trainersWithSessions = trainers.filter((t) => t.sessionsScheduled > 0).length;
   const trainersAttended = trainers.filter((t) => t.sessionsCompleted > 0).length;
   const totalCompletedSessions = trainers.reduce((s, t) => s + t.sessionsCompleted, 0);
+  const totalVerifiedCheckIns = trainers.reduce((s, t) => s + t.verifiedCheckIns, 0);
   const totalHoursWorked = Math.round(trainers.reduce((s, t) => s + t.hoursWorked, 0) * 100) / 100;
   const totalPayroll = Math.round(trainers.reduce((s, t) => s + t.computedSalary, 0));
 
@@ -240,6 +243,7 @@ router.get('/payroll-summary', authenticate, requireSubRoles('STAFF', 'HR', 'INS
         trainersWithSessions,
         trainersAttended,
         totalCompletedSessions,
+        totalVerifiedCheckIns,
         totalHoursWorked,
         totalPayroll,
         schoolRevenueCollected,

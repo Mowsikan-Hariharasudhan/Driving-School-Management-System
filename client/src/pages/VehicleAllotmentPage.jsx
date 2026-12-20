@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Car, Plus, Eye, RefreshCw, Trash2, Search } from 'lucide-react';
+import { Car, Plus, Eye, RefreshCw, Trash2, Search, CheckCircle2, Users } from 'lucide-react';
 import { api, formatDate } from '../services/api';
 import Modal from '../components/Modal';
 import { KpiCard } from '../components/KpiCard';
@@ -83,47 +83,82 @@ export default function VehicleAllotmentPage() {
   );
 
   return (
-    <div className="page">
-      <div className="page-header">
+    <div>
+      <div className="control-bar">
         <div>
           <h1 className="page-title">Vehicle Allotment</h1>
-          <p className="page-subtitle">Manage vehicle assignments across driving instructors</p>
+          <p style={{ fontSize: 12.5, color: '#6b7280', marginTop: 2 }}>
+            Manage vehicle assignments across driving instructors
+          </p>
         </div>
-        <button
-          className="btn btn-primary"
-          style={{ background: '#714B67', borderColor: '#714B67' }}
-          onClick={() => setShowAllocate(true)}
-        >
-          <Plus size={15} /> Allocate Vehicle
-        </button>
+        <div className="control-actions">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setShowAllocate(true)}
+          >
+            <Plus size={15} /> Allocate Vehicle
+          </button>
+        </div>
       </div>
 
-      {err && <div className="alert-error">{err}</div>}
-      {msg && <div className="alert-success">{msg}</div>}
+      {err && <div className="alert alert-error">{err}</div>}
+      {msg && <div className="alert alert-success">{msg}</div>}
 
-      <div className="kpi-grid">
-        <KpiCard title="Total Vehicles" value={data.summary?.totalVehicles ?? 0} icon={Car} />
-        <KpiCard title="Assigned Vehicles" value={data.summary?.assignedVehicles ?? 0} icon={Car} />
-        <KpiCard title="Available Vehicles" value={data.summary?.availableVehicles ?? 0} icon={Car} />
-        <KpiCard title="Unassigned Instructors" value={data.summary?.unassignedInstructors ?? 0} icon={Car} />
+      <div className="payroll-kpi-grid" style={{ marginBottom: 14 }}>
+        <KpiCard
+          label="Total Vehicles"
+          value={data.summary?.totalVehicles ?? 0}
+          sub="Active fleet"
+          variant="icon"
+          icon={<Car size={18} />}
+        />
+        <KpiCard
+          label="Assigned Vehicles"
+          value={data.summary?.assignedVehicles ?? 0}
+          sub="Allocated to trainers"
+          variant="icon"
+          icon={<CheckCircle2 size={18} />}
+        />
+        <KpiCard
+          label="Available Vehicles"
+          value={data.summary?.availableVehicles ?? 0}
+          sub="Ready to assign"
+          variant="icon"
+          icon={<Car size={18} />}
+        />
+        <KpiCard
+          label="Unassigned Instructors"
+          value={data.summary?.unassignedInstructors ?? 0}
+          sub="Awaiting vehicle"
+          variant="icon"
+          icon={<Users size={18} />}
+        />
       </div>
 
-      <div className="card" style={{ padding: 14, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-        <div style={{ position: 'relative', flex: '1 1 220px' }}>
-          <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+      <div className="card" style={{ padding: 12, marginBottom: 14, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <div className="search-box" style={{ flex: '1 1 240px' }}>
+          <Search size={14} color="#9ca3af" />
           <input
             placeholder="Search instructor or registration..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            style={{ width: '100%', paddingLeft: 30 }}
           />
         </div>
-        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+        <select
+          value={typeFilter}
+          onChange={(e) => setTypeFilter(e.target.value)}
+          style={{ padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 6, fontSize: 13, background: '#fff' }}
+        >
           <option value="ALL">All Types</option>
           <option value="CAR">CAR</option>
           <option value="SCOOTER">SCOOTER</option>
         </select>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          style={{ padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 6, fontSize: 13, background: '#fff' }}
+        >
           <option value="ALL">All Statuses</option>
           <option value="Assigned">Assigned</option>
           <option value="Not Assigned">Not Assigned</option>
@@ -132,7 +167,8 @@ export default function VehicleAllotmentPage() {
       </div>
 
       <div className="card">
-        <table className="data-table">
+        <div className="table-wrap">
+        <table>
           <thead>
             <tr>
               <th>Instructor</th>
@@ -196,6 +232,7 @@ export default function VehicleAllotmentPage() {
             })}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Allocate / Change Vehicle Modal */}
