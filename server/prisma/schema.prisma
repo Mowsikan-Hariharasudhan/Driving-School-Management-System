@@ -102,14 +102,14 @@ enum LlStage {
 }
 
 model User {
-  id           String      @id @default(cuid())
+  id           String      @id  
   name         String
   email        String      @unique
   phone        String      @unique
   passwordHash String
   role         UserRole
   subRole      UserSubRole?
-  isActive     Boolean      @default(true)
+  isActive     Boolean      @default(false)
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
@@ -139,7 +139,7 @@ model SystemConfig {
 }
 
 model Course {
-  id               String      @id @default(cuid())
+  id               String      @id  
   code             String      @unique
   name             String
   description      String
@@ -160,7 +160,7 @@ model Course {
 }
 
 model Enquiry {
-  id               String        @id @default(cuid())
+  id               String        @id  
   referenceNo      String        @unique
   name             String
   phone            String
@@ -188,7 +188,7 @@ model Enquiry {
 }
 
 model LearnerProfile {
-  id                          String   @id @default(cuid())
+  id                          String   @id  
   userId                      String   @unique
   learnerCode                 String   @unique
   firstName                   String
@@ -226,7 +226,7 @@ model LearnerProfile {
 }
 
 model Enrollment {
-  id               String   @id @default(cuid())
+  id               String   @id  
   enrollmentCode   String   @unique
   learnerId        String
   courseId         String
@@ -250,7 +250,7 @@ model Enrollment {
 }
 
 model InstructorProfile {
-  id            String    @id @default(cuid())
+  id            String    @id  
   userId        String    @unique
   employeeCode  String    @unique
   gender        String    @default("MALE") // MALE | FEMALE | OTHER
@@ -271,7 +271,7 @@ model InstructorProfile {
 }
 
 model LeaveRequest {
-  id           String      @id @default(cuid())
+  id           String      @id  
   instructorId String
   startDate    DateTime
   endDate      DateTime
@@ -290,7 +290,7 @@ model LeaveRequest {
 }
 
 model Vehicle {
-  id              String        @id @default(cuid())
+  id              String        @id  
   vehicleCode     String        @unique
   registrationNo  String        @unique
   name            String
@@ -313,7 +313,7 @@ model Vehicle {
 }
 
 model VehicleFuelLog {
-  id        String   @id @default(cuid())
+  id        String   @id  
   vehicleId String
   litres    Decimal  @db.Decimal(8, 2)
   amount    Decimal  @db.Decimal(10, 2)
@@ -324,7 +324,7 @@ model VehicleFuelLog {
 }
 
 model VehicleServiceLog {
-  id          String   @id @default(cuid())
+  id          String   @id  
   vehicleId   String
   description String
   cost        Decimal  @db.Decimal(10, 2)
@@ -334,7 +334,7 @@ model VehicleServiceLog {
 }
 
 model VehicleBreakdown {
-  id           String    @id @default(cuid())
+  id           String    @id  
   vehicleId    String
   description  String
   reportedAt   DateTime  @default(now())
@@ -346,7 +346,7 @@ model VehicleBreakdown {
 }
 
 model TrafficFine {
-  id             String   @id @default(cuid())
+  id             String   @id  
   vehicleId      String
   instructorId   String?
   challanNo      String   @unique
@@ -361,7 +361,7 @@ model TrafficFine {
 }
 
 model Lesson {
-  id                String       @id @default(cuid())
+  id                String       @id  
   lessonCode        String       @unique
   enrollmentId      String?
   learnerId         String
@@ -396,7 +396,7 @@ model Lesson {
 }
 
 model SkillProgress {
-  id           String   @id @default(cuid())
+  id           String   @id  
   learnerId    String
   skillName    String
   rating       Int      // 1 (Needs Work) to 5 (Mastered)
@@ -411,7 +411,7 @@ model SkillProgress {
 }
 
 model PracticeTestAttempt {
-  id             String   @id @default(cuid())
+  id             String   @id  
   learnerId      String
   score          Int
   totalQuestions Int
@@ -422,7 +422,7 @@ model PracticeTestAttempt {
 }
 
 model LicenceRecord {
-  id                String        @id @default(cuid())
+  id                String        @id  
   learnerId         String
   enrollmentId      String?
   llNumber          String?
@@ -448,7 +448,7 @@ model LicenceRecord {
 }
 
 model Invoice {
-  id              String   @id @default(cuid())
+  id              String   @id  
   invoiceNo       String   @unique
   learnerId       String
   enrollmentId    String?
@@ -472,7 +472,7 @@ model Invoice {
 }
 
 model Payment {
-  id         String        @id @default(cuid())
+  id         String        @id @default(uid())
   invoiceId  String
   amount     Decimal       @db.Decimal(10, 2)
   method     PaymentMethod
@@ -486,7 +486,7 @@ model Payment {
 }
 
 model Notification {
-  id        String   @id @default(cuid())
+  id        String   @id @default(id())
   userId    String?
   channel   String   @default("IN_APP") // IN_APP | SMS_SIMULATED | WHATSAPP_SIMULATED
   title     String
