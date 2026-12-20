@@ -7,6 +7,7 @@ import { KpiCard } from '../components/KpiCard';
 import StatusBadge from '../components/StatusBadge';
 import ProgressBar from '../components/ProgressBar';
 import { PlannedVsActualChart, CourseDonutChart } from '../components/Charts';
+import { DashboardSkeleton } from '../components/SkeletonLoader';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -58,7 +59,7 @@ export default function DashboardPage() {
   }
 
   if (error) return <div className="alert alert-error">{error}</div>;
-  if (!data) return <div className="card">Loading FirstGear dashboard...</div>;
+  if (!data) return <DashboardSkeleton />;
 
   const { kpis, finance, courseDistribution, monthlyTrend, recentLessons, fleetSummary } = data;
   const filteredLessons = recentLessons.filter(

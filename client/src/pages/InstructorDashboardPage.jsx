@@ -14,6 +14,7 @@ import { KpiCard } from '../components/KpiCard';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
 import OlaMapView from '../components/OlaMapView';
+import { PageSkeleton } from '../components/SkeletonLoader';
 
 export default function InstructorDashboardPage() {
   const { user } = useAuth();
@@ -140,7 +141,7 @@ export default function InstructorDashboardPage() {
   }
 
   if (err && !data) return <div className="alert alert-error">{err}</div>;
-  if (!data) return <div className="card">Loading Instructor Workspace...</div>;
+  if (!data) return <PageSkeleton />;
 
   const { counts, activeSession, assignments } = data;
 

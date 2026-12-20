@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Save } from 'lucide-react';
 import { api, formatINR } from '../services/api';
+import { PageSkeleton } from '../components/SkeletonLoader';
 
 export default function ConfigPage() {
   const [config, setConfig] = useState(null);
@@ -33,7 +34,7 @@ export default function ConfigPage() {
     } catch (e2) { setErr(e2.message); }
   }
 
-  if (!config) return <div className="card">Loading configuration...</div>;
+  if (!config) return <PageSkeleton />;
 
   return (
     <div>

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Grid } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
+import FaqAccordion from '../components/FaqAccordion';
+import SchoolContactCard from '../components/SchoolContactCard';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -54,7 +56,7 @@ export default function LoginPage() {
         <span style={{ fontSize: 12, opacity: 0.85 }}>FirstGear Driving School · Pune</span>
       </div>
 
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 16px 40px', gap: 24 }}>
         <div className="card" style={{ width: '100%', maxWidth: 420, padding: 28 }}>
           <h1 style={{ fontSize: 20, fontWeight: 700, color: '#1f2937' }}>
             {mode === 'login' ? 'Sign in to FirstGear ERP' : 'Create Learner Account'}
@@ -133,6 +135,11 @@ export default function LoginPage() {
               </>
             )}
           </div>
+        </div>
+
+        <div style={{ width: '100%', maxWidth: 980 }} className="grid-2">
+          <FaqAccordion compact />
+          <SchoolContactCard />
         </div>
       </div>
     </div>

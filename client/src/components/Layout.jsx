@@ -18,9 +18,16 @@ import {
   Bell,
   Grid,
   LogOut,
+  HelpCircle,
+  Menu,
+  X,
+  Phone,
+  Mail,
+  MapPin,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api, formatDateTime } from '../services/api';
+import { SCHOOL_CONTACT } from './SchoolContactCard';
 
 const ALL_NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
@@ -39,6 +46,7 @@ const ALL_NAV = [
   { to: '/leaves', label: 'Leaves', icon: CalendarOff, roles: ['ADMIN', 'EMPLOYEE'] },
   { to: '/finance', label: 'Finance', icon: Wallet, roles: ['ADMIN', 'EMPLOYEE', 'USER'], subRoles: ['OWNER', 'STAFF', 'HR', 'LEARNER', 'PARENT'] },
   { to: '/config', label: 'Configuration', icon: Settings, roles: ['ADMIN'] },
+  { to: '/help', label: 'Help & FAQs', icon: HelpCircle, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
 ];
 
 export default function Layout({ children }) {
@@ -46,6 +54,7 @@ export default function Layout({ children }) {
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     api.get('/notifications')
@@ -77,6 +86,16 @@ export default function Layout({ children }) {
       {/* Top Navigation Bar */}
       <header className="topbar">
         <div className="topbar-left">
+          <button
+            type="button"
+            className="icon-btn mobile-menu-btn"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+          >
+            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+
           <NavLink to="/" className="brand">
             <span className="brand-mark">
               <Grid size={15} />
@@ -107,12 +126,13 @@ export default function Layout({ children }) {
 
             {notifOpen && (
               <div
-                className="card"
+                className="card notif-dropdown"
                 style={{
                   position: 'absolute',
                   right: 0,
                   top: 38,
                   width: 320,
+                  maxWidth: 'calc(100vw - 24px)',
                   maxHeight: 340,
                   overflowY: 'auto',
                   zIndex: 80,
@@ -182,8 +202,71 @@ export default function Layout({ children }) {
           </div>
         </aside>
 
-        <main className="main-area">{children}</main>
+        <main className="main-area">
+          {children}
+
+          <footer className="school-footer">
+            <div className="school-footer-brand">
+              <strong>{SCHOOL_CONTACT.name}</strong>
+              <span>{SCHOOL_CONTACT.hours}</span>
+            </div>
+            <div className="school-footer-meta">
+              <span><MapPin size={13} /> {SCHOOL_CONTACT.address}</span>
+              <a href={`tel:${SCHOOL_CONTACT.phonePrimary.replace(/\s+/g, '')}`}>
+                <Phone size={13} /> {SCHOOL_CONTACT.phonePrimary}
+              </a>
+              <a href={`mailto:${SCHOOL_CONTACT.email}`}>
+                <Mail size={13} /> {SCHOOL_CONTACT.email}
+              </a>
+              <NavLink to="/help" className="ref-link">FAQs &amp; Support</NavLink>
+            </div>
+          </footer>
+        </main>
       </div>
+
+      {/* Mobile Slide-Over Drawer */}
+      {mobileMenuOpen && (
+        <>
+          <div
+            className="mobile-drawer-backdrop"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <nav className="mobile-drawer" aria-label="Mobile navigation">
+            <div className="mobile-drawer-header">
+              <strong>Navigation</strong>
+              <button
+                type="button"
+                className="mobile-drawer-close"
+                aria-label="Close menu"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="mobile-drawer-links">
+              {items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.to === '/'}
+                    className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <Icon size={16} />
+                    <span>{item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </div>
+            <div className="sidebar-role-tag">
+              <div><strong>{user?.role}</strong> · {user?.subRole}</div>
+              <div style={{ marginTop: 2 }}>{SCHOOL_CONTACT.name}</div>
+            </div>
+          </nav>
+        </>
+      )}
     </div>
   );
 }
