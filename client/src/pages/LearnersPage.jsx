@@ -5,6 +5,7 @@ import StatusBadge from '../components/StatusBadge';
 import ProgressBar from '../components/ProgressBar';
 import Modal from '../components/Modal';
 import { TableSkeleton } from '../components/SkeletonLoader';
+import Pagination from '../components/Pagination';
 
 export default function LearnersPage() {
   const [learners, setLearners] = useState([]);
@@ -12,6 +13,8 @@ export default function LearnersPage() {
   const [selected, setSelected] = useState(null);
   const [err, setErr] = useState('');
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(8);
 
   useEffect(() => {
     api.get('/learners').then((r) => setLearners(r.data)).catch((e) => setErr(e.message)).finally(() => setLoading(false));
@@ -27,6 +30,8 @@ export default function LearnersPage() {
   const filtered = learners.filter(
     (l) => !search || l.user.name.toLowerCase().includes(search.toLowerCase()) || l.learnerCode.toLowerCase().includes(search.toLowerCase()) || l.user.phone.includes(search)
   );
+  const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)));
+  const paginated = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   if (loading && !err) return <TableSkeleton rows={6} cols={7} titleWidth={200} />;
 
@@ -59,7 +64,7 @@ export default function LearnersPage() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((l) => {
+              {paginated.map((l) => {
                 const enr = l.enrollments?.[0];
                 const done = enr ? enr.totalLessons - enr.remainingLessons : 0;
                 const pct = enr ? Math.round((done / enr.totalLessons) * 100) : 0;
@@ -90,6 +95,13 @@ export default function LearnersPage() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          totalItems={filtered.length}
+          page={safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       <Modal open={Boolean(selected)} title={`Learner History — ${selected?.user?.name}`} onClose={() => setSelected(null)}>

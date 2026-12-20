@@ -4,6 +4,7 @@ import { api, formatDateTime } from '../services/api';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
 import { TableSkeleton } from '../components/SkeletonLoader';
+import Pagination from '../components/Pagination';
 
 export default function EnquiriesPage() {
   const [enquiries, setEnquiries] = useState([]);
@@ -23,6 +24,8 @@ export default function EnquiriesPage() {
   const [converting, setConverting] = useState(null);
   const [deletingEnquiry, setDeletingEnquiry] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(8);
   const seenIdsRef = useRef(new Set());
   const initializedRef = useRef(false);
 
@@ -190,6 +193,10 @@ export default function EnquiriesPage() {
     return matchesStatus && matchesSearch;
   });
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedEnquiries = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+
   const statusCounts = {
     ALL: enquiries.length,
     NEW: enquiries.filter((q) => q.status === 'NEW').length,
@@ -255,7 +262,7 @@ export default function EnquiriesPage() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((q) => {
+              {paginatedEnquiries.map((q) => {
                 const pendingCall = isUnconfirmedCall(q);
                 const hasPrefs = Boolean(
                   q.wantsTrialLesson || q.prefersWomanInstructor || q.hasLearnerLicence || q.pickupAddress
@@ -348,6 +355,13 @@ export default function EnquiriesPage() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          totalItems={filtered.length}
+          page={safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       <Modal open={showCreate} title="Log New Enquiry" onClose={() => setShowCreate(false)}>

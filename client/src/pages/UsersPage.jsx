@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Users, UserPlus, Search, RotateCcw } from 'lucide-react';
 import { api } from '../services/api';
 import { TableSkeleton } from '../components/SkeletonLoader';
+import Pagination from '../components/Pagination';
 
 const INITIAL_FORM = {
   name: '',
@@ -29,6 +30,8 @@ export default function UsersPage() {
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(8);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
@@ -117,6 +120,9 @@ export default function UsersPage() {
       (u.subRole || '').toLowerCase().includes(q)
     );
   });
+
+  const safePage = Math.min(page, Math.max(1, Math.ceil(filteredUsers.length / pageSize)));
+  const paginatedUsers = filteredUsers.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   const isInstructor = form.role === 'EMPLOYEE' && form.subRole === 'INSTRUCTOR';
 
@@ -350,7 +356,7 @@ export default function UsersPage() {
                   </td>
                 </tr>
               ) : (
-                filteredUsers.map((u) => (
+                paginatedUsers.map((u) => (
                   <tr key={u.id}>
                     <td style={{ fontWeight: 600 }}>{u.name}</td>
                     <td>{u.email}</td>
@@ -375,6 +381,13 @@ export default function UsersPage() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          totalItems={filteredUsers.length}
+          page={safePage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
     </div>
   );

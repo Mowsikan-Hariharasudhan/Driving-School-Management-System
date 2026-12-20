@@ -5,8 +5,17 @@ const { ApiError } = require('../middleware/errorHandler');
  * Generates a readable lesson reference like LES/2026/0042.
  */
 async function generateLessonCode(tx) {
-  const count = await tx.lesson.count();
-  return `LES/${new Date().getFullYear()}/${String(count + 1).padStart(4, '0')}`;
+  const prefix = `LES/${new Date().getFullYear()}/`;
+  const existing = await tx.lesson.findMany({
+    where: { lessonCode: { startsWith: prefix } },
+    select: { lessonCode: true },
+  });
+  let maxSeq = 0;
+  for (const row of existing) {
+    const num = Number.parseInt(row.lessonCode.slice(prefix.length), 10);
+    if (Number.isFinite(num) && num > maxSeq) maxSeq = num;
+  }
+  return `${prefix}${String(maxSeq + 1).padStart(4, '0')}`;
 }
 
 /**
@@ -51,6 +60,7 @@ async function createLessonBooking({
   type = 'REGULAR',
   pickupRequested = false,
   rescheduledFromId = null,
+  excludeLessonId = null,
   routeId = null,
   instructions = null,
 }) {
@@ -148,11 +158,32 @@ async function createLessonBooking({
         );
       }
 
-      // 1. Check INSTRUCTOR overlap: existingStart < requestedEnd && requestedStart < existingEnd
+      const excludeFilter = excludeLessonId ? { id: { not: excludeLessonId } } : {};
+
+      // 1. Check LEARNER overlap: one learner cannot be in two lessons at the same time!
+      const learnerConflict = await tx.lesson.findFirst({
+        where: {
+          learnerId,
+          status: 'SCHEDULED',
+          ...excludeFilter,
+          startTime: { lt: requestedEnd },
+          endTime: { gt: requestedStart },
+        },
+        include: { instructor: { select: { user: { select: { name: true } } } } },
+      });
+      if (learnerConflict) {
+        throw new ApiError(
+          409,
+          `Learner conflict: This learner already has lesson ${learnerConflict.lessonCode} with ${learnerConflict.instructor?.user?.name || 'another instructor'} overlapping this time slot.`
+        );
+      }
+
+      // 2. Check INSTRUCTOR overlap: existingStart < requestedEnd && requestedStart < existingEnd
       const instructorConflict = await tx.lesson.findFirst({
         where: {
           instructorId,
           status: 'SCHEDULED',
+          ...excludeFilter,
           startTime: { lt: requestedEnd },
           endTime: { gt: requestedStart },
         },
@@ -164,11 +195,12 @@ async function createLessonBooking({
         );
       }
 
-      // 2. Check VEHICLE overlap: existingStart < requestedEnd && requestedStart < existingEnd
+      // 3. Check VEHICLE overlap: existingStart < requestedEnd && requestedStart < existingEnd
       const vehicleConflict = await tx.lesson.findFirst({
         where: {
           vehicleId,
           status: 'SCHEDULED',
+          ...excludeFilter,
           startTime: { lt: requestedEnd },
           endTime: { gt: requestedStart },
         },
@@ -396,7 +428,7 @@ async function rescheduleLesson(lessonId, { startTime, instructorId, vehicleId }
     throw new ApiError(400, 'Only SCHEDULED lessons can be rescheduled.');
   }
 
-  // First book the new slot (validates all conflicts atomically)
+  // First book the new slot (validates all conflicts atomically, excluding the original lesson being moved)
   const newLesson = await createLessonBooking({
     learnerId: original.learnerId,
     enrollmentId: original.enrollmentId,
@@ -406,6 +438,7 @@ async function rescheduleLesson(lessonId, { startTime, instructorId, vehicleId }
     type: original.type,
     pickupRequested: original.pickupRequested,
     rescheduledFromId: original.id,
+    excludeLessonId: original.id,
   });
 
   // Preserve original booking for audit trail
@@ -420,14 +453,14 @@ async function rescheduleLesson(lessonId, { startTime, instructorId, vehicleId }
 /**
  * Checks eligible instructors and vehicles for a requested slot.
  */
-async function checkAvailability({ startTime, vehicleType = 'CAR', durationMin = 45, prefersWoman = false }) {
+async function checkAvailability({ startTime, vehicleType = 'CAR', durationMin = 45, prefersWoman = false, learnerId = null }) {
   const requestedStart = new Date(startTime);
   if (Number.isNaN(requestedStart.getTime())) {
     throw new ApiError(400, 'Invalid startTime.');
   }
   const requestedEnd = new Date(requestedStart.getTime() + Number(durationMin) * 60 * 1000);
 
-  const [instructors, vehicles, busyLessons, approvedLeaves] = await Promise.all([
+  const [instructors, vehicles, busyLessons, approvedLeaves, learnerConflict] = await Promise.all([
     prisma.instructorProfile.findMany({
       where: {
         isActive: true,
@@ -453,6 +486,17 @@ async function checkAvailability({ startTime, vehicleType = 'CAR', durationMin =
       },
       select: { instructorId: true },
     }),
+    learnerId
+      ? prisma.lesson.findFirst({
+          where: {
+            learnerId,
+            status: 'SCHEDULED',
+            startTime: { lt: requestedEnd },
+            endTime: { gt: requestedStart },
+          },
+          select: { lessonCode: true, instructor: { select: { user: { select: { name: true } } } } },
+        })
+      : Promise.resolve(null),
   ]);
 
   const busyInstructorIds = new Set(busyLessons.map((l) => l.instructorId));
@@ -462,6 +506,12 @@ async function checkAvailability({ startTime, vehicleType = 'CAR', durationMin =
   return {
     requestedStart,
     requestedEnd,
+    learnerConflict: learnerConflict
+      ? {
+          lessonCode: learnerConflict.lessonCode,
+          instructorName: learnerConflict.instructor?.user?.name || 'another instructor',
+        }
+      : null,
     instructors: instructors.map((ins) => {
       const inShift = isWithinHours(requestedStart, requestedEnd, ins.shiftStartHour, ins.shiftEndHour);
       const onLeave = leaveInstructorIds.has(ins.id);

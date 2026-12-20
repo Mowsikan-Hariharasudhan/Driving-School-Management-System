@@ -190,13 +190,14 @@ router.get('/:id/qr-token', authenticate, asyncHandler(async (req, res) => {
 
 // Check available instructors & vehicles for a time slot
 router.get('/availability', authenticate, asyncHandler(async (req, res) => {
-  const { startTime, vehicleType, durationMin, prefersWoman } = req.query;
+  const { startTime, vehicleType, durationMin, prefersWoman, learnerId } = req.query;
   if (!startTime) throw new ApiError(400, 'startTime query parameter is required.');
   const data = await bookingService.checkAvailability({
     startTime,
     vehicleType: vehicleType || 'CAR',
     durationMin: Number(durationMin || (vehicleType === 'SCOOTER' ? 30 : 45)),
     prefersWoman: prefersWoman === 'true',
+    learnerId: learnerId || null,
   });
   res.json({ success: true, data });
 }));

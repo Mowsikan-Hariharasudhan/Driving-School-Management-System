@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
 import { TableSkeleton } from '../components/SkeletonLoader';
+import Pagination from '../components/Pagination';
 
 export default function LicencePage() {
   const { user } = useAuth();
@@ -24,6 +25,8 @@ export default function LicencePage() {
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(8);
 
   async function load() {
     const [licRes, flRes] = await Promise.all([api.get('/licences'), api.get('/fleet')]);
@@ -117,7 +120,7 @@ export default function LicencePage() {
               </tr>
             </thead>
             <tbody>
-              {records.map((r) => (
+              {records.slice((page - 1) * pageSize, page * pageSize).map((r) => (
                 <tr key={r.id}>
                   <td>
                     <div style={{ fontWeight: 600 }}>{r.learner.user.name}</div>
@@ -197,6 +200,13 @@ export default function LicencePage() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          totalItems={records.length}
+          page={page}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {/* Issue Learner's Licence Modal */}

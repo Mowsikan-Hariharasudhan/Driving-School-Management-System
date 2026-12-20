@@ -20,6 +20,7 @@ import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
 import BookingWizardModal from '../components/BookingWizardModal';
 import LessonQrModal from '../components/LessonQrModal';
+import Pagination from '../components/Pagination';
 
 const OPERATING_HOURS = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 
@@ -66,6 +67,8 @@ export default function SchedulingPage() {
   const [cancelReason, setCancelReason] = useState('');
   const [rescheduling, setRescheduling] = useState(null);
   const [qrLessonId, setQrLessonId] = useState(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(8);
   const [availability, setAvailability] = useState(null);
   const [availLoading, setAvailLoading] = useState(false);
 
@@ -120,7 +123,8 @@ export default function SchedulingPage() {
     let active = true;
     setAvailLoading(true);
     const iso = buildIso(bookForm.date, bookForm.hour, 0);
-    api.get(`/lessons/availability?startTime=${encodeURIComponent(iso)}&vehicleType=${bookForm.vehicleType}`)
+    const lParam = bookForm.learnerId ? `&learnerId=${encodeURIComponent(bookForm.learnerId)}` : '';
+    api.get(`/lessons/availability?startTime=${encodeURIComponent(iso)}&vehicleType=${bookForm.vehicleType}${lParam}`)
       .then((res) => {
         if (active) setAvailability(res.data);
       })
@@ -131,7 +135,7 @@ export default function SchedulingPage() {
         if (active) setAvailLoading(false);
       });
     return () => { active = false; };
-  }, [showBook, bookForm.date, bookForm.hour, bookForm.vehicleType]);
+  }, [showBook, bookForm.date, bookForm.hour, bookForm.vehicleType, bookForm.learnerId]);
 
   function openBookModal(prefill = {}) {
     setErr('');
@@ -483,7 +487,7 @@ export default function SchedulingPage() {
                 </tr>
               </thead>
               <tbody>
-                {lessons.map((l) => (
+                {lessons.slice((page - 1) * pageSize, page * pageSize).map((l) => (
                   <tr key={l.id}>
                     <td><span className="ref-link">{l.lessonCode}</span></td>
                     <td>{l.learner.user.name}</td>
@@ -544,6 +548,13 @@ export default function SchedulingPage() {
               </tbody>
             </table>
           </div>
+          <Pagination
+            totalItems={lessons.length}
+            page={page}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+          />
         </div>
       )}
 

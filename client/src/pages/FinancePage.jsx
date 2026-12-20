@@ -6,6 +6,7 @@ import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
 import { TableSkeleton } from '../components/SkeletonLoader';
 import PayrollCollectionsHub from '../components/PayrollCollectionsHub';
+import Pagination from '../components/Pagination';
 
 export default function FinancePage() {
   const { user } = useAuth();
@@ -23,6 +24,8 @@ export default function FinancePage() {
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(8);
 
   async function load() {
     const [res, rzpStatus] = await Promise.all([
@@ -132,7 +135,7 @@ export default function FinancePage() {
               </tr>
             </thead>
             <tbody>
-              {invoices.map((inv) => (
+              {invoices.slice((page - 1) * pageSize, page * pageSize).map((inv) => (
                 <tr key={inv.id}>
                   <td><span className="ref-link">{inv.invoiceNo}</span></td>
                   <td>
@@ -188,6 +191,13 @@ export default function FinancePage() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          totalItems={invoices.length}
+          page={page}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {/* Payroll & Collections Hub (below GST Billing table — Admin / Staff / HR) */}

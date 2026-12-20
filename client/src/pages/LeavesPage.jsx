@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
 import { TableSkeleton } from '../components/SkeletonLoader';
+import Pagination from '../components/Pagination';
 
 export default function LeavesPage() {
   const { user } = useAuth();
@@ -17,6 +18,8 @@ export default function LeavesPage() {
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(8);
 
   async function load() {
     const [lv, ins] = await Promise.all([api.get('/leaves'), api.get('/instructors')]);
@@ -99,7 +102,7 @@ export default function LeavesPage() {
               </tr>
             </thead>
             <tbody>
-              {leaves.map((lv) => (
+              {leaves.slice((page - 1) * pageSize, page * pageSize).map((lv) => (
                 <tr key={lv.id}>
                   <td><strong>{lv.instructor.user.name}</strong></td>
                   <td>{formatDate(lv.startDate)} → {formatDate(lv.endDate)}</td>
@@ -141,6 +144,13 @@ export default function LeavesPage() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          totalItems={leaves.length}
+          page={page}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {/* Create Leave Request Modal */}

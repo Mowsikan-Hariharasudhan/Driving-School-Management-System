@@ -357,6 +357,14 @@ export default function BookingWizardModal({
                 </div>
               </div>
 
+              {/* Learner Overlap Conflict Banner */}
+              {availability?.learnerConflict && (
+                <div className="alert alert-error" style={{ marginBottom: 0 }}>
+                  This learner already has lesson <strong>{availability.learnerConflict.lessonCode}</strong> with{' '}
+                  <strong>{availability.learnerConflict.instructorName}</strong> overlapping this time slot. Pick a different time.
+                </div>
+              )}
+
               {/* Instructor */}
               <div>
                 <div
